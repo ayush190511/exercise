@@ -1,25 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 192 192" fill="none">
   <rect width="192" height="192" rx="44" fill="#FAF7F2"/>
-  <rect x="14" y="14" width="164" height="164" rx="34" stroke="#E4DDD3" stroke-width="4"/>
-  <!-- Warm amber sun halo behind runner -->
-  <circle cx="96" cy="108" r="50" fill="#F3E2D8"/>
-  <path d="M46 116a50 50 0 0 1 100 0" fill="#E8B99D" fill-opacity="0.55"/>
-  <!-- Refined sculpted human runner silhouette -->
-  <g fill="#1F2933">
-    <!-- Head leaning forward -->
-    <ellipse cx="114" cy="57" rx="10.5" ry="11.5" transform="rotate(14 114 57)"/>
-    <!-- Torso -->
-    <path d="M108 72c6 1 9 6 7 12l-9 29c-2 6-8 10-14 8-5-2-8-8-6-14l10-28c2-5 7-8 12-7z"/>
-    <!-- Front driving arm -->
-    <path d="M107 79l18 11 11-11c3-2 7-2 9 1s1 7-2 9l-15 13c-3 2-6 3-9 1l-18-11c-3-2-4-7-2-10s5-5 8-3z"/>
-    <!-- Back arm -->
-    <path d="M100 81l-17 13c-3 2-7 2-9-1l-9-11c-2-3-2-7 1-9s7-2 9 1l5 7 11-9c3-2 7-2 10 1 2 3 2 7-1 8z" fill="#A84A28"/>
-    <!-- Front driving leg -->
-    <path d="M97 113l24 8c4 1 6 5 6 9l-2 23c0 4-3 7-7 7s-7-3-7-7l2-18-20-7c-4-2-6-6-5-10 2-4 5-6 9-5z"/>
-    <!-- Back push-off leg -->
-    <path d="M89 113l-15 24-18 10c-4 2-8 0-10-3s-1-8 3-10l14-8 14-21c2-4 7-5 10-3 4 2 5 7 2 11z" fill="#A84A28"/>
-  </g>
-  <!-- Calm grounding track lines -->
-  <path d="M36 164h120" stroke="#1F2933" stroke-width="5.5" stroke-linecap="round"/>
-  <path d="M62 164h38" stroke="#2F5546" stroke-width="5.5" stroke-linecap="round"/>
+  <circle cx="116" cy="68" r="24" fill="#A84A28"/>
+  <path d="M30 144 L78 78 L118 128 L138 104 L164 144 Z" fill="#1F2933"/>
+  <path d="M30 144 L86 108 L130 144 Z" fill="#2F5546" fill-opacity="0.92"/>
+  <line x1="30" y1="154" x2="162" y2="154" stroke="#1F2933" stroke-width="5" stroke-linecap="round"/>
 </svg>
