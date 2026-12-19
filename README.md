@@ -17,7 +17,11 @@ npm run build    # Runs astro check && astro build -> dist/
 npm run preview  # Preview built static site
 ```
 
-## Deploy to Cloudflare Pages
-- **Framework preset:** Astro
+## Deploy to Cloudflare (`amberrun`)
+Live URL: `https://amberrun.ayushmishra642001.workers.dev`
+
+This app is configured with `wrangler.jsonc` for **Cloudflare Workers Static Assets** (`./dist`):
 - **Build command:** `npm run build`
-- **Build output directory:** `dist`
+- **Deploy command:** `npx wrangler deploy`
+- **One-time CLI deploy:** `npx wrangler login` then `npm run deploy`
+- **CI auto-deploy:** In Cloudflare Dashboard → `amberrun` → **Automate your CI**, connect `ayush190511/exercise` (`main`) with build command `npm run build` and deploy command `npx wrangler deploy`.
