@@ -16,10 +16,12 @@
   --warning-soft: #F5EBD6;
   --border: #E4DDD3;
   --border-strong: #CFC6B8;
-  --figure-body: #252E37;
+  --figure-body: #232C35;
+  --figure-body-back: #687179;
   --figure-joint: #FAF7F2;
   --figure-prop: #A99E8E;
   --figure-highlight: #A84A28;
+  --figure-accent-garment: #3D4A56;
   color-scheme: light;
 }
 
@@ -39,10 +41,12 @@
   --warning-soft: #362B18;
   --border: #332D27;
   --border-strong: #494038;
-  --figure-body: #EAE2D6;
+  --figure-body: #EFE8DC;
+  --figure-body-back: #9B9286;
   --figure-joint: #1D1A17;
   --figure-prop: #73685B;
   --figure-highlight: #E07A4F;
+  --figure-accent-garment: #CFC5B7;
   color-scheme: dark;
 }
 

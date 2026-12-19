@@ -279,12 +279,16 @@ export const FitnessApp: React.FC = () => {
           {/* Brand */}
           <div className="flex items-center gap-3">
             <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-sand bg-app">
-              <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
-                <path d="M7 19a9 9 0 0 1 18 0" fill="var(--accent-soft)" />
-                <path d="M7 19a9 9 0 0 1 18 0" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M5 22.5h22" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M9 26.5l3.5-2.2 3.5 2.2 4-2.5 3 1.8" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="16" cy="6.5" r="2" fill="var(--success)" />
+              <svg viewBox="0 0 32 32" className="h-7 w-7" fill="none">
+                <circle cx="16" cy="18" r="9.5" fill="var(--accent-soft)" />
+                <ellipse cx="19.2" cy="9.2" rx="2.1" ry="2.3" transform="rotate(14 19.2 9.2)" fill="var(--text)" />
+                <path d="M18 12l-2.6 7.4" stroke="var(--text)" strokeWidth="3.2" strokeLinecap="round" />
+                <path d="M18.2 13l3.2 2 2-1.8" stroke="var(--text)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M17.2 13.4l-3.1 2.2-1.6-1.8" stroke="var(--accent)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15.8 19l4.2 1.6-.4 4.2" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15 19.2l-2.8 4-3.1 1.6" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M6 27h20" stroke="var(--text)" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M10.5 27h6.5" stroke="var(--success)" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </div>
             <div>
@@ -370,12 +374,16 @@ export const FitnessApp: React.FC = () => {
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-sand bg-elevated/92 px-4 py-3 backdrop-blur-sm lg:hidden">
           <div className="flex items-center gap-2.5">
             <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-sand bg-app">
-              <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none">
-                <path d="M7 19a9 9 0 0 1 18 0" fill="var(--accent-soft)" />
-                <path d="M7 19a9 9 0 0 1 18 0" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
-                <path d="M5 22.5h22" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" />
-                <path d="M9 26.5l3.5-2.2 3.5 2.2 4-2.5 3 1.8" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
-                <circle cx="16" cy="6.5" r="2" fill="var(--success)" />
+              <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
+                <circle cx="16" cy="18" r="9.5" fill="var(--accent-soft)" />
+                <ellipse cx="19.2" cy="9.2" rx="2.1" ry="2.3" transform="rotate(14 19.2 9.2)" fill="var(--text)" />
+                <path d="M18 12l-2.6 7.4" stroke="var(--text)" strokeWidth="3.2" strokeLinecap="round" />
+                <path d="M18.2 13l3.2 2 2-1.8" stroke="var(--text)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M17.2 13.4l-3.1 2.2-1.6-1.8" stroke="var(--accent)" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15.8 19l4.2 1.6-.4 4.2" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M15 19.2l-2.8 4-3.1 1.6" stroke="var(--accent)" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />
+                <path d="M6 27h20" stroke="var(--text)" strokeWidth="1.6" strokeLinecap="round" />
+                <path d="M10.5 27h6.5" stroke="var(--success)" strokeWidth="1.6" strokeLinecap="round" />
               </svg>
             </div>
             <div>
