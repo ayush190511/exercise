@@ -278,26 +278,17 @@ export const FitnessApp: React.FC = () => {
         <div className="space-y-6">
           {/* Brand */}
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-accent-soft text-accent">
+            <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-sand bg-app">
               <svg viewBox="0 0 32 32" className="h-6 w-6" fill="none">
-                <path
-                  d="M16 4a12 12 0 0 1 10.4 6"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <circle cx="16" cy="11" r="2.6" fill="currentColor" />
-                <path
-                  d="M16 14v7m0-4-5 3m5-3 5-2m-5 6-4 6m4-6 5 5.5"
-                  stroke="var(--text)"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M7 19a9 9 0 0 1 18 0" fill="var(--accent-soft)" />
+                <path d="M7 19a9 9 0 0 1 18 0" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M5 22.5h22" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M9 26.5l3.5-2.2 3.5 2.2 4-2.5 3 1.8" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="16" cy="6.5" r="2" fill="var(--success)" />
               </svg>
             </div>
             <div>
-              <div className="text-base font-bold tracking-tight text-main">Solar Stride</div>
+              <div className="text-base font-bold tracking-tight text-main">Terra Pace</div>
               <div className="text-[11px] text-muted">Bandless 16-Week Plan</div>
             </div>
           </div>
@@ -378,27 +369,18 @@ export const FitnessApp: React.FC = () => {
         {/* Mobile Header */}
         <header className="sticky top-0 z-30 flex items-center justify-between border-b border-sand bg-elevated/92 px-4 py-3 backdrop-blur-sm lg:hidden">
           <div className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-accent-soft text-accent">
+            <div className="flex h-8 w-8 items-center justify-center rounded-xl border border-sand bg-app">
               <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none">
-                <path
-                  d="M16 4a12 12 0 0 1 10.4 6"
-                  stroke="currentColor"
-                  strokeWidth="3"
-                  strokeLinecap="round"
-                />
-                <circle cx="16" cy="11" r="2.6" fill="currentColor" />
-                <path
-                  d="M16 14v7m0-4-5 3m5-3 5-2m-5 6-4 6m4-6 5 5.5"
-                  stroke="var(--text)"
-                  strokeWidth="2.4"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                />
+                <path d="M7 19a9 9 0 0 1 18 0" fill="var(--accent-soft)" />
+                <path d="M7 19a9 9 0 0 1 18 0" stroke="var(--accent)" strokeWidth="2.6" strokeLinecap="round" />
+                <path d="M5 22.5h22" stroke="var(--text)" strokeWidth="2.2" strokeLinecap="round" />
+                <path d="M9 26.5l3.5-2.2 3.5 2.2 4-2.5 3 1.8" stroke="var(--text)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                <circle cx="16" cy="6.5" r="2" fill="var(--success)" />
               </svg>
             </div>
             <div>
               <div className="text-sm font-bold tracking-tight text-main leading-none">
-                Solar Stride
+                Terra Pace
               </div>
               <div className="mt-0.5 text-[10px] font-medium text-muted">
                 W{weekCtx.programWeek} {weekCtx.phase} •{' '}

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'solar-stride-v1';
+const CACHE_NAME = 'terra-pace-v1';
 const PRECACHE = [
   '/',
   '/manifest.webmanifest',

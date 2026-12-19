@@ -1,4 +1,4 @@
-# Solar Stride
+# Terra Pace
 
 Fast, mobile-first, 100% static client-side fitness web app built with **Astro**, **React islands**, **TypeScript**, and **Tailwind CSS** — designed for free deployment on **Cloudflare Pages** with zero backend and zero external API keys.
 

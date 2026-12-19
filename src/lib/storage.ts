@@ -1,7 +1,8 @@
 import type { DayLog, FitnessStore, SetLogEntry } from '../types/fitness';
 import { addDays, getMondayOfWeek, parseLocalDate, toLocalDateString } from './dateEngine';
 
-export const STORAGE_KEY = 'solar_stride_store_v1';
+export const STORAGE_KEY = 'terra_pace_store_v1';
+const LEGACY_STORAGE_KEY = 'solar_stride_store_v1';
 
 export function createEmptyDayLog(): DayLog {
   return {
@@ -49,7 +50,9 @@ export function createDefaultStore(): FitnessStore {
 export function loadStore(): FitnessStore {
   if (typeof window === 'undefined') return createDefaultStore();
   try {
-    const raw = window.localStorage.getItem(STORAGE_KEY);
+    const raw =
+      window.localStorage.getItem(STORAGE_KEY) ??
+      window.localStorage.getItem(LEGACY_STORAGE_KEY);
     if (!raw) return createDefaultStore();
     const parsed = JSON.parse(raw) as Partial<FitnessStore>;
     const defaults = createDefaultStore();
@@ -85,7 +88,7 @@ export function exportStoreJson(store: FitnessStore): void {
   const a = document.createElement('a');
   const todayStr = toLocalDateString(new Date());
   a.href = url;
-  a.download = `solar-stride-backup-${todayStr}.json`;
+  a.download = `terra-pace-backup-${todayStr}.json`;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
