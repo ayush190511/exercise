@@ -288,7 +288,7 @@ export const FitnessApp: React.FC = () => {
               </svg>
             </div>
             <div>
-              <div className="text-base font-bold tracking-tight text-main">Terra Pace</div>
+              <div className="text-base font-bold tracking-tight text-main">Amber Run</div>
               <div className="text-[11px] text-muted">Bandless 16-Week Plan</div>
             </div>
           </div>
@@ -380,7 +380,7 @@ export const FitnessApp: React.FC = () => {
             </div>
             <div>
               <div className="text-sm font-bold tracking-tight text-main leading-none">
-                Terra Pace
+                Amber Run
               </div>
               <div className="mt-0.5 text-[10px] font-medium text-muted">
                 W{weekCtx.programWeek} {weekCtx.phase} •{' '}
