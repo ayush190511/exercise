@@ -1,0 +1,19 @@
+{
+  "name": "Solar Stride — Bandless 16-Week Fitness",
+  "short_name": "Solar Stride",
+  "description": "Minimalist offline-first daily running, bodyweight strength, and deep yoga tracker for Cloudflare Pages.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#FAF7F2",
+  "theme_color": "#A84A28",
+  "icons": [
+    {
+      "src": "/icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

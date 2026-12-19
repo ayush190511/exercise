@@ -1,0 +1,167 @@
+import type { DayLog, FitnessStore, SetLogEntry } from '../types/fitness';
+import { addDays, getMondayOfWeek, parseLocalDate, toLocalDateString } from './dateEngine';
+
+export const STORAGE_KEY = 'solar_stride_store_v1';
+
+export function createEmptyDayLog(): DayLog {
+  return {
+    completedExerciseIds: [],
+    minutesCompleted: 0,
+    setLogs: {},
+    nutrition: {
+      caloriesHit: false,
+      proteinHit: false,
+      hydrationMl: 0,
+      sleepHit: false,
+    },
+    updatedAt: new Date().toISOString(),
+  };
+}
+
+export function createDefaultStore(): FitnessStore {
+  const monday = getMondayOfWeek(new Date());
+  const mondayStr = toLocalDateString(monday);
+  return {
+    version: 1,
+    settings: {
+      programStartDate: mondayStr,
+      timeSlotOption: 'A',
+      theme: 'light',
+      audioEnabled: true,
+      voiceCuesEnabled: false,
+      saturdayOverrides: {},
+      targetStartWeightKg: 80.0,
+      targetEndWeightKg: 71.0,
+      dailyWaterGoalMl: 3500,
+    },
+    logs: {},
+    weighIns: [
+      {
+        date: mondayStr,
+        weightKg: 80.0,
+        note: 'Starting baseline',
+      },
+    ],
+    progressionNotes: {},
+  };
+}
+
+export function loadStore(): FitnessStore {
+  if (typeof window === 'undefined') return createDefaultStore();
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return createDefaultStore();
+    const parsed = JSON.parse(raw) as Partial<FitnessStore>;
+    const defaults = createDefaultStore();
+    return {
+      version: 1,
+      settings: {
+        ...defaults.settings,
+        ...(parsed.settings ?? {}),
+        saturdayOverrides: parsed.settings?.saturdayOverrides ?? {},
+      },
+      logs: parsed.logs ?? {},
+      weighIns: Array.isArray(parsed.weighIns) ? parsed.weighIns : defaults.weighIns,
+      progressionNotes: parsed.progressionNotes ?? {},
+    };
+  } catch {
+    return createDefaultStore();
+  }
+}
+
+export function saveStore(store: FitnessStore): void {
+  if (typeof window === 'undefined') return;
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch {
+    // Storage quota or private browsing mode
+  }
+}
+
+export function exportStoreJson(store: FitnessStore): void {
+  const payload = JSON.stringify(store, null, 2);
+  const blob = new Blob([payload], { type: 'application/json' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  const todayStr = toLocalDateString(new Date());
+  a.href = url;
+  a.download = `solar-stride-backup-${todayStr}.json`;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+export function parseImportedStore(jsonText: string): FitnessStore | null {
+  try {
+    const parsed = JSON.parse(jsonText) as Partial<FitnessStore>;
+    if (!parsed || typeof parsed !== 'object' || !parsed.settings || !parsed.logs) {
+      return null;
+    }
+    const defaults = createDefaultStore();
+    return {
+      version: 1,
+      settings: {
+        ...defaults.settings,
+        ...parsed.settings,
+        saturdayOverrides: parsed.settings.saturdayOverrides ?? {},
+      },
+      logs: parsed.logs,
+      weighIns: Array.isArray(parsed.weighIns) ? parsed.weighIns : [],
+      progressionNotes: parsed.progressionNotes ?? {},
+    };
+  } catch {
+    return null;
+  }
+}
+
+export function getPreviousSetLogs(
+  logs: Record<string, DayLog>,
+  exerciseId: string,
+  beforeDateStr: string
+): SetLogEntry[] {
+  const dates = Object.keys(logs)
+    .filter((d) => d < beforeDateStr && logs[d]?.setLogs?.[exerciseId]?.length > 0)
+    .sort()
+    .reverse();
+
+  if (dates.length === 0) return [];
+  return logs[dates[0]].setLogs[exerciseId] ?? [];
+}
+
+/** Compute current consecutive day streak with at least 1 completed exercise */
+export function computeCurrentStreak(logs: Record<string, DayLog>, todayStr: string): number {
+  const today = parseLocalDate(todayStr);
+  let streak = 0;
+
+  // Start checking from today; if today has nothing yet, allow checking from yesterday
+  let cursor = today;
+  const todayLog = logs[todayStr];
+  if (!todayLog || todayLog.completedExerciseIds.length === 0) {
+    cursor = addDays(today, -1);
+  }
+
+  for (let i = 0; i < 365; i++) {
+    const key = toLocalDateString(cursor);
+    const entry = logs[key];
+    if (entry && entry.completedExerciseIds.length > 0) {
+      streak++;
+      cursor = addDays(cursor, -1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+export function computeWeeklyMinutes(
+  logs: Record<string, DayLog>,
+  mondayDate: Date
+): number {
+  let total = 0;
+  for (let i = 0; i < 7; i++) {
+    const key = toLocalDateString(addDays(mondayDate, i));
+    total += logs[key]?.minutesCompleted ?? 0;
+  }
+  return total;
+}

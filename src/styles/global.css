@@ -1,0 +1,166 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #FAF7F2;
+  --surface: #F3EEE6;
+  --surface-elevated: #FFFFFF;
+  --surface-muted: #ECE6DC;
+  --text: #1F2933;
+  --text-muted: #5C6670;
+  --accent: #A84A28;
+  --accent-soft: #F3E2D8;
+  --accent-hover: #8E3D20;
+  --success: #2F5546;
+  --success-soft: #DFEBE5;
+  --warning: #9C6B1F;
+  --warning-soft: #F5EBD6;
+  --border: #E4DDD3;
+  --border-strong: #CFC6B8;
+  --figure-body: #252E37;
+  --figure-joint: #FAF7F2;
+  --figure-prop: #A99E8E;
+  --figure-highlight: #A84A28;
+  color-scheme: light;
+}
+
+.dark {
+  --bg: #141210;
+  --surface: #1D1A17;
+  --surface-elevated: #24201C;
+  --surface-muted: #2B2621;
+  --text: #F4EFE6;
+  --text-muted: #ABA296;
+  --accent: #E07A4F;
+  --accent-soft: #3B241A;
+  --accent-hover: #EB8D65;
+  --success: #64AA8D;
+  --success-soft: #1B3028;
+  --warning: #DFAD56;
+  --warning-soft: #362B18;
+  --border: #332D27;
+  --border-strong: #494038;
+  --figure-body: #EAE2D6;
+  --figure-joint: #1D1A17;
+  --figure-prop: #73685B;
+  --figure-highlight: #E07A4F;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    min-height: 100dvh;
+    overflow-x: hidden;
+  }
+
+  * {
+    border-color: var(--border);
+  }
+}
+
+/* Custom utility classes backed by theme tokens */
+.bg-app { background-color: var(--bg); }
+.bg-surface { background-color: var(--surface); }
+.bg-elevated { background-color: var(--surface-elevated); }
+.bg-muted { background-color: var(--surface-muted); }
+.bg-accent { background-color: var(--accent); }
+.bg-accent-soft { background-color: var(--accent-soft); }
+.bg-success { background-color: var(--success); }
+.bg-success-soft { background-color: var(--success-soft); }
+.bg-warning-soft { background-color: var(--warning-soft); }
+
+.text-main { color: var(--text); }
+.text-muted { color: var(--text-muted); }
+.text-accent { color: var(--accent); }
+.text-success { color: var(--success); }
+.text-warning { color: var(--warning); }
+
+.border-sand { border-color: var(--border); }
+.border-sand-strong { border-color: var(--border-strong); }
+.border-accent { border-color: var(--accent); }
+.border-success { border-color: var(--success); }
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+@keyframes pulse-soft {
+  0%, 100% {
+    opacity: 0.45;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.9;
+    transform: scale(1.12);
+  }
+}
+
+.animate-pulse-soft {
+  animation: pulse-soft 1.8s ease-in-out infinite;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@keyframes breathe-circle {
+  0% { transform: scale(0.72); opacity: 0.45; }
+  40% { transform: scale(1); opacity: 0.95; }
+  100% { transform: scale(0.72); opacity: 0.45; }
+}
+
+.animate-breathe {
+  animation: breathe-circle 10s ease-in-out infinite;
+}
+
+/* Tabular numbers for timers & metrics */
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Minimal scrollbar */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Range slider styling */
+input[type="range"].solar-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--surface-muted);
+  outline: none;
+}
+
+input[type="range"].solar-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--surface-elevated);
+}
+
+input[type="range"].solar-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 9999px;
+  background: var(--accent);
+  cursor: pointer;
+  border: 2px solid var(--surface-elevated);
+}
