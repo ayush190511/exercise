@@ -1,8 +1,18 @@
-import type { DayLog, FitnessStore, SetLogEntry } from '../types/fitness';
+import type {
+  DayLog,
+  FitnessStore,
+  MamiDayLog,
+  ProfileId,
+  SetLogEntry,
+} from '../types/fitness';
 import { addDays, getMondayOfWeek, parseLocalDate, toLocalDateString } from './dateEngine';
 
-export const STORAGE_KEY = 'amber_run_store_v1';
-const LEGACY_STORAGE_KEYS = ['terra_pace_store_v1', 'solar_stride_store_v1'];
+export const STORAGE_KEY = 'amber_run_store_v2';
+const LEGACY_STORAGE_KEYS = [
+  'amber_run_store_v1',
+  'terra_pace_store_v1',
+  'solar_stride_store_v1',
+];
 
 export function createEmptyDayLog(): DayLog {
   return {
@@ -19,11 +29,21 @@ export function createEmptyDayLog(): DayLog {
   };
 }
 
+export function createEmptyMamiDayLog(): MamiDayLog {
+  return {
+    completedExerciseIds: [],
+    expressCompleted: false,
+    minutesCompleted: 0,
+    updatedAt: new Date().toISOString(),
+  };
+}
+
 export function createDefaultStore(): FitnessStore {
   const monday = getMondayOfWeek(new Date());
   const mondayStr = toLocalDateString(monday);
   return {
-    version: 1,
+    version: 2,
+    activeProfile: 'me',
     settings: {
       programStartDate: mondayStr,
       timeSlotOption: 'A',
@@ -31,11 +51,13 @@ export function createDefaultStore(): FitnessStore {
       audioEnabled: true,
       voiceCuesEnabled: false,
       saturdayOverrides: {},
+      simulatedDate: null,
       targetStartWeightKg: 80.0,
       targetEndWeightKg: 71.0,
       dailyWaterGoalMl: 3500,
     },
     logs: {},
+    mamiLogs: {},
     weighIns: [
       {
         date: mondayStr,
@@ -47,6 +69,20 @@ export function createDefaultStore(): FitnessStore {
   };
 }
 
+/** Read `?profile=mami` or `?profile=me` query parameter for direct bookmarkable links */
+export function getProfileFromUrl(): ProfileId | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const val = params.get('profile')?.toLowerCase();
+    if (val === 'mami') return 'mami';
+    if (val === 'me') return 'me';
+    return null;
+  } catch {
+    return null;
+  }
+}
+
 export function loadStore(): FitnessStore {
   if (typeof window === 'undefined') return createDefaultStore();
   try {
@@ -54,17 +90,29 @@ export function loadStore(): FitnessStore {
       window.localStorage.getItem(STORAGE_KEY) ??
       LEGACY_STORAGE_KEYS.map((k) => window.localStorage.getItem(k)).find(Boolean) ??
       null;
-    if (!raw) return createDefaultStore();
-    const parsed = JSON.parse(raw) as Partial<FitnessStore>;
+
     const defaults = createDefaultStore();
+    if (!raw) {
+      const urlProfile = getProfileFromUrl();
+      return urlProfile ? { ...defaults, activeProfile: urlProfile } : defaults;
+    }
+
+    const parsed = JSON.parse(raw) as Partial<FitnessStore>;
+    const urlProfile = getProfileFromUrl();
+    const resolvedProfile: ProfileId =
+      urlProfile ?? (parsed.activeProfile === 'mami' ? 'mami' : 'me');
+
     return {
-      version: 1,
+      version: 2,
+      activeProfile: resolvedProfile,
       settings: {
         ...defaults.settings,
         ...(parsed.settings ?? {}),
         saturdayOverrides: parsed.settings?.saturdayOverrides ?? {},
+        simulatedDate: parsed.settings?.simulatedDate ?? null,
       },
       logs: parsed.logs ?? {},
+      mamiLogs: parsed.mamiLogs ?? {},
       weighIns: Array.isArray(parsed.weighIns) ? parsed.weighIns : defaults.weighIns,
       progressionNotes: parsed.progressionNotes ?? {},
     };
@@ -78,7 +126,7 @@ export function saveStore(store: FitnessStore): void {
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
   } catch {
-    // Storage quota or private browsing mode
+    // Storage quota or private mode
   }
 }
 
@@ -104,13 +152,16 @@ export function parseImportedStore(jsonText: string): FitnessStore | null {
     }
     const defaults = createDefaultStore();
     return {
-      version: 1,
+      version: 2,
+      activeProfile: parsed.activeProfile === 'mami' ? 'mami' : 'me',
       settings: {
         ...defaults.settings,
         ...parsed.settings,
         saturdayOverrides: parsed.settings.saturdayOverrides ?? {},
+        simulatedDate: parsed.settings.simulatedDate ?? null,
       },
       logs: parsed.logs,
+      mamiLogs: parsed.mamiLogs ?? {},
       weighIns: Array.isArray(parsed.weighIns) ? parsed.weighIns : [],
       progressionNotes: parsed.progressionNotes ?? {},
     };
@@ -133,12 +184,10 @@ export function getPreviousSetLogs(
   return logs[dates[0]].setLogs[exerciseId] ?? [];
 }
 
-/** Compute current consecutive day streak with at least 1 completed exercise */
 export function computeCurrentStreak(logs: Record<string, DayLog>, todayStr: string): number {
   const today = parseLocalDate(todayStr);
   let streak = 0;
 
-  // Start checking from today; if today has nothing yet, allow checking from yesterday
   let cursor = today;
   const todayLog = logs[todayStr];
   if (!todayLog || todayLog.completedExerciseIds.length === 0) {
@@ -149,6 +198,29 @@ export function computeCurrentStreak(logs: Record<string, DayLog>, todayStr: str
     const key = toLocalDateString(cursor);
     const entry = logs[key];
     if (entry && entry.completedExerciseIds.length > 0) {
+      streak++;
+      cursor = addDays(cursor, -1);
+    } else {
+      break;
+    }
+  }
+  return streak;
+}
+
+export function computeMamiStreak(mamiLogs: Record<string, MamiDayLog>, todayStr: string): number {
+  const today = parseLocalDate(todayStr);
+  let streak = 0;
+  let cursor = today;
+  const todayLog = mamiLogs[todayStr];
+  const hasToday = todayLog && (todayLog.completedExerciseIds.length > 0 || todayLog.expressCompleted);
+  if (!hasToday) {
+    cursor = addDays(today, -1);
+  }
+
+  for (let i = 0; i < 365; i++) {
+    const key = toLocalDateString(cursor);
+    const entry = mamiLogs[key];
+    if (entry && (entry.completedExerciseIds.length > 0 || entry.expressCompleted)) {
       streak++;
       cursor = addDays(cursor, -1);
     } else {

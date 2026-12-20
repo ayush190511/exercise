@@ -29,7 +29,7 @@ const {
     <script is:inline>
       (function () {
         try {
-          var raw = localStorage.getItem('amber_run_store_v1') || localStorage.getItem('terra_pace_store_v1') || localStorage.getItem('solar_stride_store_v1');
+          var raw = localStorage.getItem('amber_run_store_v2') || localStorage.getItem('amber_run_store_v1') || localStorage.getItem('terra_pace_store_v1') || localStorage.getItem('solar_stride_store_v1');
           if (raw) {
             var parsed = JSON.parse(raw);
             if (parsed && parsed.settings && parsed.settings.theme === 'dark') {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'amber-run-v1';
+const CACHE_NAME = 'amber-run-v2';
 const PRECACHE = [
   '/',
   '/manifest.webmanifest',

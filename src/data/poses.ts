@@ -1,8 +1,7 @@
-import type { JointPoint, MannequinFrame, PoseDefinition, PoseKey } from '../types/fitness';
+import type { JointPoint, MannequinFrame, PoseDefinition, PoseId } from '../types/fitness';
 
 const p = (x: number, y: number): JointPoint => ({ x, y });
 
-/** Helper to keep side-profile poses tidy where L/R shoulders are close together */
 function sideFrame(opts: {
   head: [number, number];
   neck: [number, number];
@@ -39,19 +38,20 @@ function sideFrame(opts: {
   };
 }
 
-// Canvas coordinate reference: 280 x 210, floor/mat baseline at y = 178
+// ViewBox 280 x 210, ground/mat baseline at y = 176
+// Athletic adult human proportions (~7.5-head stickman, Torso ≈ 44–52px)
 
-export const POSES: Record<PoseKey, PoseDefinition> = {
-  // ─── RUNS & CARDIO ───────────────────────────────────────────
-  'steady-jog': {
-    key: 'steady-jog',
-    name: 'Steady Jogging Stride',
+export const POSES: Record<PoseId, PoseDefinition> = {
+  // ─── CARDIO (3) ──────────────────────────────────────────────
+  easy_jog: {
+    id: 'easy_jog',
+    name: 'Easy Jogging Stride',
     category: 'run',
+    inMyPlan: true,
     prop: 'ground',
     targetZones: ['quads', 'calves', 'glutes', 'achilles'],
     zoneLabel: 'Calves • Quads • Glutes',
     cycleMs: 900,
-    highlightPoints: ['kneeL', 'ankleL', 'ankleR'],
     keyframes: [
       sideFrame({
         head: [148, 42], neck: [144, 56],
@@ -86,20 +86,20 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Conversational Zone 2 pace — nose-breathable or full sentences.',
-      'Soft midfoot landing right under your center of mass.',
-      'Relax shoulders, unclench hands, gentle forward lean from the ankles.',
+      'Soft midfoot landing right beneath your center of mass.',
+      'Relax shoulders, unclench hands, gentle forward lean from ankles.',
     ],
   },
 
-  'fast-interval-stride': {
-    key: 'fast-interval-stride',
+  interval_run: {
+    id: 'interval_run',
     name: 'Fast Interval Stride',
     category: 'run',
+    inMyPlan: true,
     prop: 'ground',
     targetZones: ['hamstrings', 'glutes', 'calves', 'quads'],
     zoneLabel: 'Hamstrings • Glutes • Calves',
     cycleMs: 620,
-    highlightPoints: ['hip', 'kneeL', 'ankleL', 'ankleR'],
     keyframes: [
       sideFrame({
         head: [158, 42], neck: [151, 55],
@@ -133,21 +133,21 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      '8/10 crisp effort — fast turnover without straining neck or jaw.',
+      '8/10 crisp effort — fast cadence without straining neck or jaw.',
       'Drive elbows straight back to open up hip extension.',
-      'Drop immediately into a slow jog or brisk walk during recovery minutes.',
+      'Ease directly into slow jog or brisk walk during recovery minutes.',
     ],
   },
 
-  'brisk-walk': {
-    key: 'brisk-walk',
+  brisk_walk: {
+    id: 'brisk_walk',
     name: 'Brisk Recovery Walk',
     category: 'run',
+    inMyPlan: true,
     prop: 'ground',
     targetZones: ['hips', 'calves', 'glutes'],
     zoneLabel: 'Hips • Calves • Circulation',
     cycleMs: 1350,
-    highlightPoints: ['hip', 'ankleL', 'ankleR'],
     keyframes: [
       sideFrame({
         head: [144, 38], neck: [142, 52],
@@ -182,24 +182,23 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Easy, purposeful stride to flush soreness and nourish tendons.',
-      'Stand tall, swing arms smoothly, and enjoy relaxed breathing.',
+      'Stand tall, swing arms smoothly, breathe calmly.',
       'Optional 10–15 min light shakeout jog only if legs feel totally fresh.',
     ],
   },
 
-  // ─── STRENGTH ────────────────────────────────────────────────
-  'slow-tempo-pushup': {
-    key: 'slow-tempo-pushup',
+  // ─── MY PLAN STRENGTH (13) ───────────────────────────────────
+  pushup_slow: {
+    id: 'pushup_slow',
     name: 'Slow-Tempo Push-Up',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['chest', 'triceps', 'wrists', 'core'],
     zoneLabel: 'Chest • Triceps • Wrists • Core',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['shoulderL', 'elbowL', 'handL', 'torsoMid'],
     keyframes: [
-      // Top plank position
       sideFrame({
         head: [212, 104], neck: [198, 110],
         shL: [188, 116], shR: [192, 118],
@@ -210,7 +209,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [52, 165], anR: [54, 166],
         foL: [46, 174], foR: [48, 174],
       }),
-      // Bottom 2s pause near mat
       sideFrame({
         head: [212, 146], neck: [198, 150],
         shL: [188, 154], shR: [192, 156],
@@ -221,7 +219,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [52, 167], anR: [54, 168],
         foL: [46, 174], foR: [48, 174],
       }),
-      // Top return
       sideFrame({
         head: [212, 104], neck: [198, 110],
         shL: [188, 116], shR: [192, 118],
@@ -234,26 +231,25 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Lower for 3 full seconds, pause 2 cm above the mat for 2 seconds, press up in 1s.',
+      'Lower for 3 full seconds, pause 2 cm above mat for 2s, press up in 1s.',
       'Elbows track ~45° back from ribs — not flared wide.',
-      'Squeeze glutes and brace ribs so body moves as one solid plank.',
+      'Brace core and glutes so the entire body moves as one plank.',
     ],
     progressionTrigger: '4 × 15 clean 3-2-1 reps',
     nextVariation: 'Feet-Elevated Push-Ups or Archer Push-Ups',
   },
 
-  'pike-pushup': {
-    key: 'pike-pushup',
+  pike_pushup: {
+    id: 'pike_pushup',
     name: 'Pike Push-Up',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['shoulders', 'triceps', 'wrists', 'upper-back'],
     zoneLabel: 'Shoulders • Triceps • Wrists',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['shoulderL', 'elbowL', 'handL'],
     keyframes: [
-      // Top inverted V
       sideFrame({
         head: [184, 128], neck: [176, 118],
         shL: [168, 110], shR: [172, 112],
@@ -264,7 +260,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [72, 168], anR: [76, 169],
         foL: [62, 174], foR: [66, 174],
       }),
-      // Bottom head forward triangle
       sideFrame({
         head: [212, 158], neck: [198, 148],
         shL: [182, 140], shR: [186, 142],
@@ -287,24 +282,24 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Start in an inverted V with hips high and heels reaching down.',
-      'Aim the crown of your head forward past your fingertips (tripod shape).',
-      'Press back up diagonally until ears pass between your biceps.',
+      'Inverted V shape with hips high and heels reaching down.',
+      'Aim crown of head forward past fingertips to form a tripod.',
+      'Press diagonally back until ears pass between your biceps.',
     ],
     progressionTrigger: '3 × 12 strict forehead-to-mat reps',
     nextVariation: 'Chair-Elevated Pike Push-Ups',
   },
 
-  'diamond-pushup': {
-    key: 'diamond-pushup',
+  diamond_pushup: {
+    id: 'diamond_pushup',
     name: 'Narrow / Diamond Push-Up',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['triceps', 'chest', 'wrists', 'core'],
     zoneLabel: 'Triceps • Inner Chest • Core',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['elbowL', 'shoulderL', 'handL'],
     keyframes: [
       sideFrame({
         head: [212, 102], neck: [198, 108],
@@ -338,27 +333,26 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Hands narrow under chest (thumbs & index fingers close or touching).',
-      'Keep elbows hugged tightly along the sides of your ribcage.',
+      'Hands narrow under chest with thumbs and index fingers close.',
+      'Keep elbows hugged tightly beside your ribcage.',
       'Control the 3s lower and keep shoulders packed away from ears.',
     ],
     progressionTrigger: '3 × 12 elbows tucked tight',
     nextVariation: 'Pseudo-Planche Narrow Push-Ups',
   },
 
-  'doorframe-row': {
-    key: 'doorframe-row',
+  doorframe_row: {
+    id: 'doorframe_row',
     name: 'Doorframe Row',
     category: 'strength',
+    inMyPlan: true,
     prop: 'doorframe',
     propConfig: { doorX: 196 },
     targetZones: ['lats', 'upper-back', 'core'],
     zoneLabel: 'Lats • Rhomboids • Mid Back',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['shoulderL', 'elbowL', 'torsoMid'],
     keyframes: [
-      // Leaning back arms extended
       sideFrame({
         head: [118, 48], neck: [124, 62],
         shL: [128, 72], shR: [132, 74],
@@ -369,7 +363,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [184, 172], anR: [188, 172],
         foL: [194, 174], foR: [198, 174],
       }),
-      // Pulled chest to frame
       sideFrame({
         head: [166, 44], neck: [170, 58],
         shL: [172, 68], shR: [176, 70],
@@ -393,25 +386,24 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Grip sturdy vertical doorframe at chest height, toes near base.',
-      'Lower back slowly for 3s until arms are straight and shoulder blades protract.',
-      'Pull chest to frame squeezing shoulder blades together for 2 full seconds.',
+      'Lower slowly for 3s until arms straighten and shoulder blades protract.',
+      'Pull chest to frame squeezing shoulder blades together for 2s.',
     ],
     progressionTrigger: '4 × 15 deep lean with 2s squeeze',
     nextVariation: 'Single-Arm / Archer Doorframe Row',
   },
 
-  'reverse-snow-angel': {
-    key: 'reverse-snow-angel',
+  reverse_snow_angel: {
+    id: 'reverse_snow_angel',
     name: 'Reverse Snow Angels',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['upper-back', 'shoulders', 'lats'],
     zoneLabel: 'Upper Back • Rear Delts • Traps',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['shoulderL', 'shoulderR', 'torsoMid'],
     keyframes: [
-      // Prone top view-ish: arms down by hips (proportional legs)
       sideFrame({
         head: [140, 42], neck: [140, 56],
         shL: [120, 68], shR: [160, 68],
@@ -422,7 +414,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [128, 178], anR: [152, 178],
         foL: [123, 184], foR: [157, 184],
       }),
-      // Arms swept wide & overhead
       sideFrame({
         head: [140, 42], neck: [140, 56],
         shL: [120, 68], shR: [160, 68],
@@ -445,25 +436,24 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Overhead view on mat: lie face down with forehead slightly hovering.',
+      'Overhead view: lie face down with forehead slightly hovering off mat.',
       'Sweep straight arms in a wide arc from hips to overhead without touching floor.',
-      'Keep thumbs pointing up and shoulder blades drawn down away from ears.',
+      'Keep thumbs pointing up and shoulder blades down away from ears.',
     ],
     progressionTrigger: '4 × 15 smooth hovering sweeps',
     nextVariation: 'Hold light 0.5–1 L water bottles',
   },
 
-  'prone-ytw': {
-    key: 'prone-ytw',
+  prone_ytw: {
+    id: 'prone_ytw',
     name: 'Prone Y-T-W Raises',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['upper-back', 'shoulders', 'lats'],
     zoneLabel: 'Lower Traps • Rear Delts • Posture',
     cycleMs: 4800,
-    highlightPoints: ['shoulderL', 'shoulderR', 'torsoMid'],
     keyframes: [
-      // Y shape (top-down lying on mat, balanced human proportions)
       sideFrame({
         head: [140, 46], neck: [140, 58],
         shL: [120, 70], shR: [160, 70],
@@ -474,7 +464,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [128, 180], anR: [152, 180],
         foL: [123, 186], foR: [157, 186],
       }),
-      // T shape
       sideFrame({
         head: [140, 46], neck: [140, 58],
         shL: [120, 70], shR: [160, 70],
@@ -485,7 +474,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [128, 180], anR: [152, 180],
         foL: [123, 186], foR: [157, 186],
       }),
-      // W shape
       sideFrame({
         head: [140, 46], neck: [140, 58],
         shL: [120, 70], shR: [160, 70],
@@ -498,27 +486,26 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Overhead view: cycle through Y, T, and W positions with thumbs pointing to ceiling.',
-      'Lift from between the shoulder blades rather than arching your lower back.',
-      'Hold each lifted letter for 2 seconds with zero neck shrugging.',
+      'Overhead view: cycle through Y, T, and W positions with thumbs pointing up.',
+      'Lift from between shoulder blades rather than arching low back.',
+      'Hold each letter briefly with relaxed neck.',
     ],
     progressionTrigger: '3 × 10 per letter with 2s holds',
     nextVariation: '3s isometric top hold per letter',
   },
 
-  'bulgarian-split-squat': {
-    key: 'bulgarian-split-squat',
+  bulgarian_split_squat: {
+    id: 'bulgarian_split_squat',
     name: 'Bulgarian Split Squat',
     category: 'strength',
+    inMyPlan: true,
     prop: 'chair',
     propConfig: { chairX: 46, chairY: 126 },
     targetZones: ['quads', 'knees', 'glutes'],
     zoneLabel: 'Quads • Patellar Tendon • Glutes',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['kneeL', 'hip'],
     keyframes: [
-      // Standing tall
       sideFrame({
         head: [168, 36], neck: [166, 50],
         shL: [162, 60], shR: [166, 61],
@@ -529,7 +516,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [166, 172], anR: [82, 122],
         foL: [182, 174], foR: [68, 124],
       }),
-      // Deep bottom hold
       sideFrame({
         head: [170, 74], neck: [166, 86],
         shL: [160, 96], shR: [164, 97],
@@ -552,26 +538,25 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Rear laces resting softly on a chair or bed edge; front foot firmly planted.',
-      'Lower straight down for 3s until back knee hovers just above the mat.',
-      'Keep front knee tracking smoothly over middle toes — pause 2s at bottom.',
+      'Rear laces resting softly on a chair or bed edge; front foot planted.',
+      'Lower straight down for 3s until back knee hovers just above mat.',
+      'Front knee tracks smoothly over middle toes — pause 2s at bottom.',
     ],
     progressionTrigger: '4 × 14 / leg full depth',
     nextVariation: '4-3-1 tempo or Loaded Backpack Split Squat',
   },
 
-  'single-leg-glute-bridge': {
-    key: 'single-leg-glute-bridge',
+  single_leg_glute_bridge: {
+    id: 'single_leg_glute_bridge',
     name: 'Single-Leg Glute Bridge',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['glutes', 'hamstrings', 'core'],
     zoneLabel: 'Glutes • Hamstrings • Pelvis',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['hip', 'kneeL'],
     keyframes: [
-      // Hips resting on mat
       sideFrame({
         head: [58, 160], neck: [72, 164],
         shL: [84, 168], shR: [88, 169],
@@ -582,7 +567,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [190, 172], anR: [176, 114],
         foL: [204, 174], foR: [188, 110],
       }),
-      // Top bridge line
       sideFrame({
         head: [58, 160], neck: [72, 164],
         shL: [84, 166], shR: [88, 167],
@@ -605,26 +589,25 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Drive through planted heel and squeeze glute hard to lift hips level.',
-      'Hold top bridge for 2 full seconds without arching your lower back.',
-      'Lower back to mat with 3s slow control keeping both hip bones even.',
+      'Drive through planted heel and squeeze glute to lift hips level.',
+      'Hold top bridge for 2s without arching lower back.',
+      'Lower with 3s slow control keeping both hip bones even.',
     ],
     progressionTrigger: '3 × 15 / leg level hips',
     nextVariation: 'Chair-Elevated Single-Leg Hip Thrust',
   },
 
-  'single-leg-hamstring-walkout': {
-    key: 'single-leg-hamstring-walkout',
+  hamstring_walkout: {
+    id: 'hamstring_walkout',
     name: 'Single-Leg Hamstring Walkout',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['hamstrings', 'glutes', 'core'],
     zoneLabel: 'Hamstrings • Glutes • Knee Flexors',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['kneeL', 'hip', 'ankleL'],
     keyframes: [
-      // Bridge close heel
       sideFrame({
         head: [52, 160], neck: [66, 164],
         shL: [78, 168], shR: [82, 169],
@@ -635,7 +618,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [176, 172], anR: [158, 86],
         foL: [188, 168], foR: [168, 78],
       }),
-      // Walked heel far out
       sideFrame({
         head: [52, 160], neck: [66, 164],
         shL: [78, 168], shR: [82, 169],
@@ -658,24 +640,24 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Hold hips hovering off the mat and walk the working heel out in tiny steps.',
-      'Pause at nearly straight knee — feel the hamstring strongly engaged.',
-      'Pull back in cleanly without letting your glutes drop to the floor.',
+      'Hold hips hovering off mat and walk working heel out in tiny steps.',
+      'Pause at nearly straight knee — feel hamstring strongly engaged.',
+      'Walk back in cleanly without letting glutes drop.',
     ],
     progressionTrigger: '3 × 10 long walkouts per side',
     nextVariation: 'Eccentric Towel/Sock Sliders on Smooth Floor',
   },
 
-  'isometric-wall-sit': {
-    key: 'isometric-wall-sit',
+  wall_sit: {
+    id: 'wall_sit',
     name: 'Isometric Wall Sit',
     category: 'strength',
+    inMyPlan: true,
     prop: 'wall',
     propConfig: { wallX: 98 },
     targetZones: ['quads', 'knees', 'glutes'],
     zoneLabel: 'Quads • Patellar Tendon • Glutes',
     cycleMs: 4000,
-    highlightPoints: ['kneeL', 'hip'],
     keyframes: [
       sideFrame({
         head: [112, 60], neck: [112, 74],
@@ -709,27 +691,26 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Slide down until thighs are parallel to floor and shins stay vertical.',
-      'Press lower back flat against the wall — keep hands off your knees.',
-      'Breathe steadily; isometric holds calm and strengthen patellar tendons.',
+      'Thighs parallel to floor, shins vertical, knees stacked over ankles.',
+      'Press low back flat against wall — keep hands off knees.',
+      'Steady nasal breathing while holding isometric tension.',
     ],
     progressionTrigger: '3 × 60s steady breathing',
     nextVariation: 'Single-Leg Wall Sit (20–30s / leg)',
   },
 
-  'single-leg-calf-raise': {
-    key: 'single-leg-calf-raise',
+  single_leg_calf_raise: {
+    id: 'single_leg_calf_raise',
     name: 'Slow Single-Leg Calf Raise',
     category: 'strength',
+    inMyPlan: true,
     prop: 'wall',
     propConfig: { wallX: 186 },
     targetZones: ['calves', 'achilles'],
     zoneLabel: 'Calves • Achilles Tendon • Soleus',
     cycleMs: 6000,
     holdPeak: true,
-    highlightPoints: ['ankleL', 'kneeL'],
     keyframes: [
-      // Heel down flat
       sideFrame({
         head: [136, 40], neck: [136, 54],
         shL: [136, 64], shR: [140, 65],
@@ -740,7 +721,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [136, 172], anR: [114, 152],
         foL: [152, 174], foR: [110, 162],
       }),
-      // High on toes
       sideFrame({
         head: [136, 28], neck: [136, 42],
         shL: [136, 52], shR: [140, 53],
@@ -763,23 +743,23 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Light fingertips on wall strictly for balance — let the calf do all the work.',
-      'Rise tall onto big toe ball, pause 2s at the peak, lower slowly for 3 full seconds.',
-      'Keep working knee straight to load gastroc + Achilles cleanly.',
+      'Light fingertips on wall strictly for balance.',
+      'Rise tall onto big toe ball, pause 2s, lower slowly for 3 full seconds.',
+      'Keep working knee straight to load gastroc & Achilles cleanly.',
     ],
     progressionTrigger: '3 × 20 / leg full height',
     nextVariation: 'Step-Edge Deficit Single-Leg Calf Raise',
   },
 
-  plank: {
-    key: 'plank',
-    name: 'Forearm Plank',
+  plank_hollow: {
+    id: 'plank_hollow',
+    name: 'Plank / Hollow-Body Hold',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['core', 'shoulders', 'glutes'],
-    zoneLabel: 'Deep Core • Shoulders • Glutes',
-    cycleMs: 4000,
-    highlightPoints: ['torsoMid', 'hip', 'shoulderL'],
+    zoneLabel: 'Deep Core • Anterior Chain',
+    cycleMs: 4200,
     keyframes: [
       sideFrame({
         head: [212, 126], neck: [198, 132],
@@ -813,73 +793,23 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Stack elbows directly beneath shoulders and lightly tuck tailbone under.',
-      'Imagine pulling elbows toward toes to fire the deep abs.',
-      'Straight line from crown of head through heels — breathe smoothly.',
+      'Stack elbows beneath shoulders and lightly tuck tailbone under.',
+      'For Hollow-Body Hold: lie on back, glue low back down, hover blades & legs.',
+      'Maintain smooth nasal breathing throughout the full hold.',
     ],
     progressionTrigger: '3 × 60s zero lower-back sag',
-    nextVariation: 'Long-Lever Plank or Full Hollow-Body Hold',
+    nextVariation: 'Long-Lever Plank or Hollow-Body Rocks',
   },
 
-  'hollow-body-hold': {
-    key: 'hollow-body-hold',
-    name: 'Hollow-Body Hold',
-    category: 'strength',
-    prop: 'mat',
-    targetZones: ['core', 'hips'],
-    zoneLabel: 'Deep Core • Anterior Chain',
-    cycleMs: 4000,
-    highlightPoints: ['torsoMid', 'hip'],
-    keyframes: [
-      sideFrame({
-        head: [78, 134], neck: [92, 146],
-        shL: [104, 154], shR: [108, 156],
-        elL: [78, 136], elR: [82, 138],
-        haL: [54, 118], haR: [58, 120],
-        hip: [148, 170],
-        knL: [188, 158], knR: [192, 159],
-        anL: [224, 144], anR: [228, 145],
-        foL: [236, 136], foR: [240, 137],
-      }),
-      sideFrame({
-        head: [80, 132], neck: [94, 144],
-        shL: [106, 152], shR: [110, 154],
-        elL: [80, 133], elR: [84, 135],
-        haL: [56, 114], haR: [60, 116],
-        hip: [148, 170],
-        knL: [188, 155], knR: [192, 156],
-        anL: [224, 140], anR: [228, 141],
-        foL: [236, 132], foR: [240, 133],
-      }),
-      sideFrame({
-        head: [78, 134], neck: [92, 146],
-        shL: [104, 154], shR: [108, 156],
-        elL: [78, 136], elR: [82, 138],
-        haL: [54, 118], haR: [58, 120],
-        hip: [148, 170],
-        knL: [188, 158], knR: [192, 159],
-        anL: [224, 144], anR: [228, 145],
-        foL: [236, 136], foR: [240, 137],
-      }),
-    ],
-    cues: [
-      'Glue your lower back firmly into the mat — zero gap underneath.',
-      'Lift shoulder blades and straight legs into a gentle banana curve.',
-      'If low back lifts, bend knees in slightly until core locks down.',
-    ],
-    progressionTrigger: '3 × 60s glued low back',
-    nextVariation: 'Hollow-Body Rocks (15–20 slow rocks)',
-  },
-
-  'side-plank': {
-    key: 'side-plank',
+  side_plank: {
+    id: 'side_plank',
     name: 'Side Plank',
     category: 'strength',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['obliques', 'core', 'shoulders', 'hips'],
     zoneLabel: 'Obliques • Lateral Hip • Shoulder',
     cycleMs: 4000,
-    highlightPoints: ['hip', 'torsoMid', 'shoulderL'],
     keyframes: [
       sideFrame({
         head: [192, 124], neck: [180, 132],
@@ -913,25 +843,25 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Stack elbow right below shoulder and push the floor actively away.',
-      'Lift hips high so head, torso, and stacked feet form a clean diagonal.',
-      'Hold 35s per side with steady nasal breathing.',
+      'Elbow right below shoulder, push floor firmly away.',
+      'Lift hips high so head, torso, and stacked feet form a straight line.',
+      'Hold 35s per side with steady breathing.',
     ],
     progressionTrigger: '3 × 50s / side hips high',
     nextVariation: 'Star Side Plank (lift top leg 10–15°)',
   },
 
-  // ─── YOGA / FLEXIBILITY ──────────────────────────────────────
-  'doorway-chest-stretch': {
-    key: 'doorway-chest-stretch',
+  // ─── MY PLAN / SHARED YOGA (11) ──────────────────────────────
+  doorway_chest_stretch: {
+    id: 'doorway_chest_stretch',
     name: 'Doorway Chest Stretch',
     category: 'yoga',
+    inMyPlan: true,
     prop: 'doorframe',
     propConfig: { doorX: 162 },
     targetZones: ['chest', 'shoulders'],
     zoneLabel: 'Pecs • Front Shoulders',
     cycleMs: 5000,
-    highlightPoints: ['shoulderL', 'elbowL', 'torsoMid'],
     keyframes: [
       sideFrame({
         head: [144, 42], neck: [144, 56],
@@ -966,22 +896,21 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Forearm resting on doorframe at shoulder height (90° bend).',
-      'Step through gently with the same-side foot until you feel a broad chest opening.',
-      'Exhale deeply and avoid poking your chin forward.',
+      'Step gently forward until you feel a broad chest opening.',
+      'Exhale deeply and keep chin tucked comfortably.',
     ],
   },
 
-  'pigeon-pose': {
-    key: 'pigeon-pose',
+  pigeon_pose: {
+    id: 'pigeon_pose',
     name: 'Pigeon Pose',
     category: 'yoga',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['glutes', 'hips'],
-    zoneLabel: 'Deep Glutes • Hip External Rotators',
-    cycleMs: 6000,
-    highlightPoints: ['hip', 'kneeL'],
+    zoneLabel: 'Deep Glutes • Hip Rotators',
+    cycleMs: 6500,
     keyframes: [
-      // Upright torso
       sideFrame({
         head: [148, 92], neck: [148, 106],
         shL: [148, 118], shR: [152, 119],
@@ -992,7 +921,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [148, 174], anR: [58, 172],
         foL: [138, 174], foR: [44, 174],
       }),
-      // Folded deep over shin
       sideFrame({
         head: [212, 160], neck: [198, 158],
         shL: [186, 158], shR: [190, 159],
@@ -1015,21 +943,22 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Front shin angled comfortably in front of hips; back leg extended straight.',
-      'Square your pelvis gently toward the mat — support hip with a folded towel if needed.',
-      'Contract-relax: press front shin gently down for 10s, then exhale & sink deeper.',
+      'Front shin angled comfortably ahead of hips; back leg straight.',
+      'Square pelvis gently toward mat; cushion outer hip with towel if needed.',
+      'Press shin softly for 10s, then exhale and melt deeper.',
     ],
   },
 
-  'downward-dog': {
-    key: 'downward-dog',
+  downward_dog: {
+    id: 'downward_dog',
     name: 'Downward-Facing Dog',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['hamstrings', 'calves', 'shoulders', 'spine'],
-    zoneLabel: 'Hamstrings • Calves • Spine • Shoulders',
-    cycleMs: 5000,
-    highlightPoints: ['hip', 'ankleL', 'shoulderL'],
+    zoneLabel: 'Hamstrings • Calves • Spine',
+    cycleMs: 5200,
     keyframes: [
       sideFrame({
         head: [168, 118], neck: [162, 106],
@@ -1064,68 +993,21 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Spread fingers wide and press chest back gently toward thighs.',
-      'Prioritize a long, flat spine over touching heels straight down.',
-      'Melt heels slowly toward the mat on every long exhale.',
+      'Soften knees freely to keep spine long and comfortable.',
+      'Slowly pedal or lower heels on each exhale.',
     ],
   },
 
-  'downward-dog-heel-pedals': {
-    key: 'downward-dog-heel-pedals',
-    name: 'Downward Dog Heel Pedals',
-    category: 'yoga',
-    prop: 'mat',
-    targetZones: ['calves', 'achilles', 'hamstrings'],
-    zoneLabel: 'Calves • Achilles • Hamstrings',
-    cycleMs: 2600,
-    highlightPoints: ['ankleL', 'ankleR', 'kneeL'],
-    keyframes: [
-      sideFrame({
-        head: [166, 120], neck: [160, 108],
-        shL: [154, 100], shR: [158, 102],
-        elL: [179, 137], elR: [183, 138],
-        haL: [204, 174], haR: [208, 174],
-        hip: [118, 58],
-        knL: [90, 114], knR: [114, 122],
-        anL: [70, 174], anR: [78, 158],
-        foL: [84, 174], foR: [86, 172],
-      }),
-      sideFrame({
-        head: [166, 120], neck: [160, 108],
-        shL: [154, 100], shR: [158, 102],
-        elL: [179, 137], elR: [183, 138],
-        haL: [204, 174], haR: [208, 174],
-        hip: [118, 58],
-        knL: [114, 122], knR: [90, 114],
-        anL: [78, 158], anR: [70, 174],
-        foL: [86, 172], foR: [84, 174],
-      }),
-      sideFrame({
-        head: [166, 120], neck: [160, 108],
-        shL: [154, 100], shR: [158, 102],
-        elL: [179, 137], elR: [183, 138],
-        haL: [204, 174], haR: [208, 174],
-        hip: [118, 58],
-        knL: [90, 114], knR: [114, 122],
-        anL: [70, 174], anR: [78, 158],
-        foL: [84, 174], foR: [86, 172],
-      }),
-    ],
-    cues: [
-      'Alternately press one heel firmly down while bending the opposite knee.',
-      'Hold each heel-drop for 2–3 unhurried breaths to lengthen calves & Achilles.',
-      'Keep palms grounded and hips reaching high and back.',
-    ],
-  },
-
-  'crescent-lunge-reach': {
-    key: 'crescent-lunge-reach',
+  crescent_lunge: {
+    id: 'crescent_lunge',
     name: 'Crescent Lunge Reach',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['hips', 'quads', 'spine'],
     zoneLabel: 'Hip Flexors • Psoas • Chest',
-    cycleMs: 5000,
-    highlightPoints: ['hip', 'kneeR', 'shoulderL'],
+    cycleMs: 5500,
     keyframes: [
       sideFrame({
         head: [148, 58], neck: [148, 72],
@@ -1159,21 +1041,22 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Back knee resting on mat; gently tuck tailbone to feel front-of-hip stretch.',
-      'Reach fingertips tall overhead while breathing low into your ribs.',
-      'Glide hips slightly forward without collapsing your lower back.',
+      'Back knee resting on mat; softly tuck tailbone to open front hip.',
+      'Reach fingertips tall overhead (or rest hands on front thigh).',
+      'Glide hips gently forward without straining lower back.',
     ],
   },
 
-  'seated-forward-fold': {
-    key: 'seated-forward-fold',
+  seated_forward_fold: {
+    id: 'seated_forward_fold',
     name: 'Seated Forward Fold',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['hamstrings', 'spine', 'calves'],
-    zoneLabel: 'Hamstrings • Lower Back • Calves',
-    cycleMs: 6000,
-    highlightPoints: ['kneeL', 'torsoMid', 'ankleL'],
+    zoneLabel: 'Hamstrings • Low Back • Calves',
+    cycleMs: 6500,
     keyframes: [
       sideFrame({
         head: [98, 78], neck: [98, 92],
@@ -1207,21 +1090,21 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Sit tall on sit-bones, hinge from hips rather than rounding neck.',
-      'Hold shins, ankles, or feet — soften knees slightly if hamstrings are tight.',
-      'Contract-relax: lightly push heels into floor for 10s, exhale & fold further.',
+      'Sit tall on sit-bones, hinge gently from hips.',
+      'Hold shins, ankles, or feet — soften knees freely if tight.',
+      'Exhale deeply and release any neck tension.',
     ],
   },
 
-  'deep-resting-squat': {
-    key: 'deep-resting-squat',
+  deep_squat_hold: {
+    id: 'deep_squat_hold',
     name: 'Deep Resting Squat Hold',
     category: 'yoga',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['hips', 'groin', 'achilles', 'spine'],
     zoneLabel: 'Hips • Ankles • Groin • Low Back',
-    cycleMs: 5000,
-    highlightPoints: ['hip', 'kneeL', 'ankleL'],
+    cycleMs: 5500,
     keyframes: [
       sideFrame({
         head: [152, 82], neck: [148, 96],
@@ -1256,20 +1139,21 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Feet slightly wider than hips, toes turned out 20–30°.',
-      'Use elbows gently inside knees to keep chest lifted and tailbone heavy.',
-      'If heels lift, roll the back edge of your mat under them for support.',
+      'Press elbows gently inside knees and lift chest.',
+      'Roll the mat edge under heels if they lift.',
     ],
   },
 
-  'puppy-pose': {
-    key: 'puppy-pose',
+  puppy_pose: {
+    id: 'puppy_pose',
     name: 'Puppy Pose',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['shoulders', 'lats', 'spine'],
-    zoneLabel: 'Shoulders • Lats • Thoracic Spine',
-    cycleMs: 5500,
-    highlightPoints: ['shoulderL', 'torsoMid'],
+    zoneLabel: 'Shoulders • Lats • Upper Back',
+    cycleMs: 6000,
     keyframes: [
       sideFrame({
         head: [186, 146], neck: [172, 138],
@@ -1303,23 +1187,22 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Keep hips stacked directly over knees and walk hands far forward.',
-      'Melt chest and forehead toward the mat with every slow exhale.',
-      'Deep antidote for desk posture and tight upper backs.',
+      'Keep hips stacked over knees while walking hands forward.',
+      'Melt chest and forehead softly toward the mat with every exhale.',
+      'Wonderful relief for rounded shoulders and tight mid-back.',
     ],
   },
 
-  'thoracic-open-book': {
-    key: 'thoracic-open-book',
+  thoracic_open_book: {
+    id: 'thoracic_open_book',
     name: 'Thoracic Open-Book Twist',
     category: 'yoga',
+    inMyPlan: true,
     prop: 'mat',
     targetZones: ['spine', 'chest', 'shoulders'],
     zoneLabel: 'Mid Back Rotation • Chest',
-    cycleMs: 5500,
-    highlightPoints: ['shoulderR', 'torsoMid'],
+    cycleMs: 6000,
     keyframes: [
-      // Closed on side (balanced human torso 46px)
       sideFrame({
         head: [78, 150], neck: [90, 152],
         shL: [100, 156], shR: [102, 146],
@@ -1330,7 +1213,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [170, 172], anR: [172, 166],
         foL: [158, 172], foR: [160, 166],
       }),
-      // Top arm opened wide behind
       sideFrame({
         head: [76, 150], neck: [90, 152],
         shL: [100, 156], shR: [98, 140],
@@ -1353,23 +1235,23 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Stack knees bent at 90° and keep them pinned together on the mat.',
-      'Open top arm like turning a book page, letting eyes follow your thumb.',
-      'Exhale deeply as the open shoulder relaxes toward the floor.',
+      'Stack knees bent at 90° and keep them pinned together.',
+      'Open top arm like turning a page, eyes following thumb.',
+      'Exhale deeply as the open shoulder softens toward floor.',
     ],
   },
 
-  'cobra-pose': {
-    key: 'cobra-pose',
+  cobra_pose: {
+    id: 'cobra_pose',
     name: 'Cobra Pose',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['spine', 'chest', 'hips'],
-    zoneLabel: 'Spine Extension • Abs • Chest',
-    cycleMs: 6000,
-    highlightPoints: ['torsoMid', 'shoulderL'],
+    zoneLabel: 'Spine Extension • Chest • Abs',
+    cycleMs: 6500,
     keyframes: [
-      // Gentle sphinx/low lift
       sideFrame({
         head: [204, 142], neck: [192, 148],
         shL: [178, 156], shR: [182, 157],
@@ -1380,7 +1262,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [50, 172], anR: [52, 172],
         foL: [40, 174], foR: [42, 174],
       }),
-      // Full gentle cobra
       sideFrame({
         head: [194, 102], neck: [184, 114],
         shL: [174, 126], shR: [178, 128],
@@ -1404,22 +1285,22 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Keep pelvis heavy on mat and shoulders relaxed away from ears.',
-      'Use back muscles gently — hands offer light support, never crunching low back.',
-      'Option to hold low Sphinx on forearms if spine feels stiff.',
+      'Gentle back lift — stay low on forearms if spine feels stiff.',
+      'Breathe wide into the front of your ribcage.',
     ],
   },
 
-  'butterfly-fold': {
-    key: 'butterfly-fold',
+  butterfly_fold: {
+    id: 'butterfly_fold',
     name: 'Butterfly Fold',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['groin', 'hips', 'spine'],
     zoneLabel: 'Inner Thighs • Groin • Hips',
-    cycleMs: 6000,
-    highlightPoints: ['kneeL', 'kneeR', 'hip'],
+    cycleMs: 6500,
     keyframes: [
-      // Front view seated upright (proportional torso ~48px)
       sideFrame({
         head: [140, 74], neck: [140, 88],
         shL: [118, 102], shR: [162, 102],
@@ -1430,7 +1311,6 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
         anL: [132, 172], anR: [148, 172],
         foL: [140, 174], foR: [140, 174],
       }),
-      // Hinged gently forward
       sideFrame({
         head: [140, 108], neck: [140, 120],
         shL: [116, 128], shR: [164, 128],
@@ -1454,20 +1334,21 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
     ],
     cues: [
       'Front view: bring soles of feet together and let knees fall softly outward.',
-      'Hold ankles and hinge forward gently with long exhales — zero bouncing.',
-      'Gravity opens the inner thighs safely over the full 2 minutes.',
+      'Hold ankles and lean gently forward — zero bouncing.',
+      'Let gravity open inner thighs over unhurried exhales.',
     ],
   },
 
-  'supine-twist': {
-    key: 'supine-twist',
+  supine_twist: {
+    id: 'supine_twist',
     name: 'Supine Twist',
     category: 'yoga',
+    inMyPlan: true,
+    inMamiPlan: true,
     prop: 'mat',
     targetZones: ['spine', 'glutes', 'chest'],
     zoneLabel: 'Lower Back • Glutes • Chest',
-    cycleMs: 6000,
-    highlightPoints: ['hip', 'kneeL', 'torsoMid'],
+    cycleMs: 6500,
     keyframes: [
       sideFrame({
         head: [66, 160], neck: [80, 164],
@@ -1501,9 +1382,1122 @@ export const POSES: Record<PoseKey, PoseDefinition> = {
       }),
     ],
     cues: [
-      'Lie flat on back, draw knees up, and let them drop gently to one side.',
-      'Keep opposite shoulder relaxed and heavy toward the mat.',
-      'Soften belly breath — let lower back decompress for 2 calm minutes.',
+      'Lie on back, bend knees, let them rest softly to one side.',
+      'Keep opposite shoulder heavy and relaxed on the mat.',
+      'Soften belly breath to let your lower back unwind.',
+    ],
+  },
+
+  // ─── MAMI'S PLAN MAT-ONLY ADDITIONS (23) ────────────────────
+  neck_shoulder_rolls: {
+    id: 'neck_shoulder_rolls',
+    name: 'Neck & Shoulder Rolls',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['neck', 'shoulders', 'upper-back'],
+    zoneLabel: 'Neck • Shoulders • Relaxation',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [132, 62], neck: [138, 76],
+        shL: [120, 88], shR: [160, 88],
+        elL: [114, 114], elR: [166, 114],
+        haL: [126, 138], haR: [154, 138],
+        hip: [140, 136],
+        knL: [116, 162], knR: [164, 162],
+        anL: [136, 172], anR: [144, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+      sideFrame({
+        head: [148, 62], neck: [142, 76],
+        shL: [120, 80], shR: [160, 80],
+        elL: [114, 108], elR: [166, 108],
+        haL: [126, 136], haR: [154, 136],
+        hip: [140, 136],
+        knL: [116, 162], knR: [164, 162],
+        anL: [136, 172], anR: [144, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+      sideFrame({
+        head: [132, 62], neck: [138, 76],
+        shL: [120, 88], shR: [160, 88],
+        elL: [114, 114], elR: [166, 114],
+        haL: [126, 138], haR: [154, 138],
+        hip: [140, 136],
+        knL: [116, 162], knR: [164, 162],
+        anL: [136, 172], anR: [144, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+    ],
+    cues: [
+      'Sit cross-legged comfortably on your mat.',
+      'Draw slow, gentle circles with your shoulders — forward then back.',
+      'Softly tilt ear to shoulder, releasing any morning neck tension.',
+    ],
+  },
+
+  cat_cow: {
+    id: 'cat_cow',
+    name: 'Cat-Cow Flow',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['spine', 'core', 'neck'],
+    zoneLabel: 'Spine Wave • Breath • Mobility',
+    cycleMs: 5200,
+    keyframes: [
+      // Cow (belly softens, heart lifts)
+      sideFrame({
+        head: [192, 92], neck: [180, 106],
+        shL: [168, 118], shR: [172, 119],
+        elL: [170, 146], elR: [174, 147],
+        haL: [172, 174], haR: [176, 174],
+        hip: [118, 116],
+        knL: [118, 170], knR: [122, 170],
+        anL: [74, 172], anR: [78, 172],
+        foL: [62, 174], foR: [66, 174],
+      }),
+      // Cat (spine rounds softly)
+      sideFrame({
+        head: [182, 132], neck: [174, 120],
+        shL: [166, 110], shR: [170, 111],
+        elL: [169, 142], elR: [173, 143],
+        haL: [172, 174], haR: [176, 174],
+        hip: [118, 120],
+        knL: [118, 170], knR: [122, 170],
+        anL: [74, 172], anR: [78, 172],
+        foL: [62, 174], foR: [66, 174],
+      }),
+      sideFrame({
+        head: [192, 92], neck: [180, 106],
+        shL: [168, 118], shR: [172, 119],
+        elL: [170, 146], elR: [174, 147],
+        haL: [172, 174], haR: [176, 174],
+        hip: [118, 116],
+        knL: [118, 170], knR: [122, 170],
+        anL: [74, 172], anR: [78, 172],
+        foL: [62, 174], foR: [66, 174],
+      }),
+    ],
+    cues: [
+      'Hands beneath shoulders, knees beneath hips.',
+      'Inhale: gently lower belly and lift gaze toward front wall.',
+      'Exhale: round upper back smoothly toward ceiling and tuck chin.',
+    ],
+  },
+
+  surya_namaskar: {
+    id: 'surya_namaskar',
+    name: 'Slow Surya Namaskar',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['spine', 'hips', 'hamstrings', 'shoulders'],
+    zoneLabel: 'Full-Body Sun Flow • Breath',
+    cycleMs: 7500,
+    keyframes: [
+      // Tall overhead reach
+      sideFrame({
+        head: [142, 46], neck: [142, 60],
+        shL: [140, 70], shR: [144, 71],
+        elL: [138, 44], elR: [142, 44],
+        haL: [136, 20], haR: [140, 20],
+        hip: [140, 114],
+        knL: [142, 144], knR: [144, 144],
+        anL: [140, 172], anR: [142, 172],
+        foL: [154, 174], foR: [156, 174],
+      }),
+      // Gentle forward fold
+      sideFrame({
+        head: [164, 134], neck: [158, 120],
+        shL: [152, 110], shR: [156, 111],
+        elL: [164, 140], elR: [168, 141],
+        haL: [166, 166], haR: [170, 166],
+        hip: [128, 100],
+        knL: [140, 136], knR: [144, 136],
+        anL: [138, 172], anR: [142, 172],
+        foL: [152, 174], foR: [156, 174],
+      }),
+      // Low lunge step back opening chest
+      sideFrame({
+        head: [164, 82], neck: [160, 96],
+        shL: [156, 106], shR: [160, 107],
+        elL: [166, 138], elR: [170, 139],
+        haL: [176, 174], haR: [180, 174],
+        hip: [140, 138],
+        knL: [174, 136], knR: [102, 170],
+        anL: [174, 172], anR: [62, 170],
+        foL: [188, 174], foR: [54, 164],
+      }),
+    ],
+    cues: [
+      'Move slowly: Reach tall → Fold softly → Step back to lunge → Down Dog / Cobra.',
+      'Sync one calm breath with each gentle posture.',
+      'Bend knees freely and skip any step that feels rushed.',
+    ],
+  },
+
+  arm_wrist_circles: {
+    id: 'arm_wrist_circles',
+    name: 'Arm & Wrist Circles',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['shoulders', 'wrists', 'upper-back'],
+    zoneLabel: 'Shoulders • Wrists • Mobility',
+    cycleMs: 3600,
+    keyframes: [
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [120, 68], shR: [160, 68],
+        elL: [92, 66], elR: [188, 66],
+        haL: [68, 60], haR: [212, 60],
+        hip: [140, 114],
+        knL: [132, 146], knR: [148, 146],
+        anL: [132, 172], anR: [148, 172],
+        foL: [124, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [120, 68], shR: [160, 68],
+        elL: [96, 86], elR: [184, 86],
+        haL: [74, 98], haR: [206, 98],
+        hip: [140, 114],
+        knL: [132, 146], knR: [148, 146],
+        anL: [132, 172], anR: [148, 172],
+        foL: [124, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [120, 68], shR: [160, 68],
+        elL: [92, 66], elR: [188, 66],
+        haL: [68, 60], haR: [212, 60],
+        hip: [140, 114],
+        knL: [132, 146], knR: [148, 146],
+        anL: [132, 172], anR: [148, 172],
+        foL: [124, 174], foR: [156, 174],
+      }),
+    ],
+    cues: [
+      'Extend arms comfortably out to sides at shoulder height.',
+      'Draw smooth small circles — 30s forward, 30s backward.',
+      'Roll wrists gently in both directions to warm them for mat work.',
+    ],
+  },
+
+  standing_side_bend: {
+    id: 'standing_side_bend',
+    name: 'Standing Side Bend',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['obliques', 'spine', 'shoulders'],
+    zoneLabel: 'Side Waist • Ribs • Shoulders',
+    cycleMs: 5200,
+    keyframes: [
+      sideFrame({
+        head: [122, 46], neck: [128, 59],
+        shL: [114, 72], shR: [150, 66],
+        elL: [108, 100], elR: [136, 40],
+        haL: [112, 124], haR: [116, 26],
+        hip: [142, 114],
+        knL: [134, 146], knR: [150, 146],
+        anL: [134, 172], anR: [150, 172],
+        foL: [126, 174], foR: [158, 174],
+      }),
+      sideFrame({
+        head: [158, 46], neck: [152, 59],
+        shL: [130, 66], shR: [166, 72],
+        elL: [144, 40], elR: [172, 100],
+        haL: [164, 26], haR: [168, 124],
+        hip: [138, 114],
+        knL: [130, 146], knR: [146, 146],
+        anL: [130, 172], anR: [146, 172],
+        foL: [122, 174], foR: [154, 174],
+      }),
+      sideFrame({
+        head: [122, 46], neck: [128, 59],
+        shL: [114, 72], shR: [150, 66],
+        elL: [108, 100], elR: [136, 40],
+        haL: [112, 124], haR: [116, 26],
+        hip: [142, 114],
+        knL: [134, 146], knR: [150, 146],
+        anL: [134, 172], anR: [150, 172],
+        foL: [126, 174], foR: [158, 174],
+      }),
+    ],
+    cues: [
+      'Front view: stand hip-width apart with soft knees.',
+      'Reach one arm overhead and arc gently to the opposite side.',
+      'Breathe into the open ribcage; alternate smoothly left and right.',
+    ],
+  },
+
+  hip_ankle_circles: {
+    id: 'hip_ankle_circles',
+    name: 'Hip & Ankle Circles',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['hips', 'achilles', 'calves'],
+    zoneLabel: 'Hips • Ankles • Balance',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [140, 40], neck: [140, 54],
+        shL: [122, 66], shR: [158, 66],
+        elL: [112, 92], elR: [168, 92],
+        haL: [124, 110], haR: [156, 110],
+        hip: [140, 112],
+        knL: [134, 146], knR: [148, 146],
+        anL: [134, 172], anR: [148, 172],
+        foL: [126, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [144, 42], neck: [144, 56],
+        shL: [126, 68], shR: [162, 68],
+        elL: [114, 92], elR: [174, 92],
+        haL: [130, 110], haR: [164, 110],
+        hip: [148, 112],
+        knL: [136, 146], knR: [160, 146],
+        anL: [134, 172], anR: [156, 166],
+        foL: [126, 174], foR: [166, 168],
+      }),
+      sideFrame({
+        head: [140, 40], neck: [140, 54],
+        shL: [122, 66], shR: [158, 66],
+        elL: [112, 92], elR: [168, 92],
+        haL: [124, 110], haR: [156, 110],
+        hip: [140, 112],
+        knL: [134, 146], knR: [148, 146],
+        anL: [134, 172], anR: [148, 172],
+        foL: [126, 174], foR: [156, 174],
+      }),
+    ],
+    cues: [
+      'Hands on hips — draw slow easy circles with pelvis in both directions.',
+      'Then roll each ankle slowly on the ball of your foot.',
+      'Keep breathing light and unhurried.',
+    ],
+  },
+
+  gentle_standing_fold: {
+    id: 'gentle_standing_fold',
+    name: 'Gentle Standing Forward Fold',
+    category: 'yoga',
+    inMyPlan: false,
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['hamstrings', 'spine', 'neck'],
+    zoneLabel: 'Low Back • Hamstrings • Neck',
+    cycleMs: 6000,
+    keyframes: [
+      sideFrame({
+        head: [154, 108], neck: [148, 96],
+        shL: [142, 86], shR: [146, 87],
+        elL: [154, 118], elR: [158, 119],
+        haL: [158, 148], haR: [162, 149],
+        hip: [124, 96],
+        knL: [134, 134], knR: [138, 134],
+        anL: [132, 172], anR: [136, 172],
+        foL: [146, 174], foR: [150, 174],
+      }),
+      sideFrame({
+        head: [162, 136], neck: [154, 122],
+        shL: [148, 110], shR: [152, 111],
+        elL: [158, 140], elR: [162, 141],
+        haL: [160, 168], haR: [164, 168],
+        hip: [124, 98],
+        knL: [138, 136], knR: [142, 136],
+        anL: [132, 172], anR: [136, 172],
+        foL: [146, 174], foR: [150, 174],
+      }),
+      sideFrame({
+        head: [154, 108], neck: [148, 96],
+        shL: [142, 86], shR: [146, 87],
+        elL: [154, 118], elR: [158, 119],
+        haL: [158, 148], haR: [162, 149],
+        hip: [124, 96],
+        knL: [134, 134], knR: [138, 134],
+        anL: [132, 172], anR: [136, 172],
+        foL: [146, 174], foR: [150, 174],
+      }),
+    ],
+    cues: [
+      'Bend knees generously so belly rests comfortably near thighs.',
+      'Let head, neck, and arms hang heavy toward your mat.',
+      'Rise slowly with bent knees so you never feel dizzy.',
+    ],
+  },
+
+  overhead_arm_sweeps: {
+    id: 'overhead_arm_sweeps',
+    name: 'Overhead Arm Sweeps',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['shoulders', 'chest', 'spine'],
+    zoneLabel: 'Shoulders • Chest • Breath',
+    cycleMs: 5200,
+    keyframes: [
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [122, 68], shR: [158, 68],
+        elL: [110, 96], elR: [170, 96],
+        haL: [112, 124], haR: [168, 124],
+        hip: [140, 114],
+        knL: [132, 146], knR: [148, 146],
+        anL: [132, 172], anR: [148, 172],
+        foL: [124, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [122, 68], shR: [158, 68],
+        elL: [116, 40], elR: [164, 40],
+        haL: [130, 20], haR: [150, 20],
+        hip: [140, 114],
+        knL: [132, 146], knR: [148, 146],
+        anL: [132, 172], anR: [148, 172],
+        foL: [124, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [122, 68], shR: [158, 68],
+        elL: [110, 96], elR: [170, 96],
+        haL: [112, 124], haR: [168, 124],
+        hip: [140, 114],
+        knL: [132, 146], knR: [148, 146],
+        anL: [132, 172], anR: [148, 172],
+        foL: [124, 174], foR: [156, 174],
+      }),
+    ],
+    cues: [
+      'Inhale: sweep both arms out wide and overhead with tall posture.',
+      'Exhale: float arms slowly back down to sides.',
+      'Feel your chest gently expand with every inhale.',
+    ],
+  },
+
+  bodyweight_squat: {
+    id: 'bodyweight_squat',
+    name: 'Gentle Bodyweight Squat',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['quads', 'glutes', 'hips'],
+    zoneLabel: 'Legs • Glutes • Daily Strength',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [144, 42], neck: [142, 56],
+        shL: [140, 66], shR: [144, 67],
+        elL: [152, 92], elR: [156, 92],
+        haL: [164, 108], haR: [168, 108],
+        hip: [138, 112],
+        knL: [144, 144], knR: [148, 144],
+        anL: [140, 172], anR: [144, 172],
+        foL: [154, 174], foR: [158, 174],
+      }),
+      sideFrame({
+        head: [152, 68], neck: [146, 82],
+        shL: [140, 92], shR: [144, 93],
+        elL: [164, 98], elR: [168, 98],
+        haL: [188, 96], haR: [192, 96],
+        hip: [118, 134],
+        knL: [156, 138], knR: [160, 138],
+        anL: [142, 172], anR: [146, 172],
+        foL: [156, 174], foR: [160, 174],
+      }),
+      sideFrame({
+        head: [144, 42], neck: [142, 56],
+        shL: [140, 66], shR: [144, 67],
+        elL: [152, 92], elR: [156, 92],
+        haL: [164, 108], haR: [168, 108],
+        hip: [138, 112],
+        knL: [144, 144], knR: [148, 144],
+        anL: [140, 172], anR: [144, 172],
+        foL: [154, 174], foR: [158, 174],
+      }),
+    ],
+    cues: [
+      'Feet comfortable shoulder-width apart, toes slightly turned out.',
+      'Sit hips softly back keeping heels planted on the mat.',
+      'Stop at any comfortable depth — zero rushing.',
+    ],
+  },
+
+  glute_bridge: {
+    id: 'glute_bridge',
+    name: 'Glute Bridge',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['glutes', 'hamstrings', 'core'],
+    zoneLabel: 'Glutes • Back Support • Hips',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [60, 160], neck: [74, 164],
+        shL: [86, 168], shR: [90, 169],
+        elL: [104, 174], elR: [108, 174],
+        haL: [128, 174], haR: [132, 174],
+        hip: [138, 168],
+        knL: [172, 134], knR: [176, 136],
+        anL: [190, 172], anR: [194, 172],
+        foL: [204, 174], foR: [208, 174],
+      }),
+      sideFrame({
+        head: [60, 160], neck: [74, 164],
+        shL: [86, 166], shR: [90, 167],
+        elL: [104, 174], elR: [108, 174],
+        haL: [128, 174], haR: [132, 174],
+        hip: [136, 134],
+        knL: [176, 124], knR: [180, 126],
+        anL: [190, 172], anR: [194, 172],
+        foL: [204, 174], foR: [208, 174],
+      }),
+      sideFrame({
+        head: [60, 160], neck: [74, 164],
+        shL: [86, 168], shR: [90, 169],
+        elL: [104, 174], elR: [108, 174],
+        haL: [128, 174], haR: [132, 174],
+        hip: [138, 168],
+        knL: [172, 134], knR: [176, 136],
+        anL: [190, 172], anR: [194, 172],
+        foL: [204, 174], foR: [208, 174],
+      }),
+    ],
+    cues: [
+      'Lie comfortably on back with knees bent and feet flat.',
+      'Press heels gently into mat to lift hips into a calm slope.',
+      'Lower softly one vertebra at a time.',
+    ],
+  },
+
+  glute_bridge_hold: {
+    id: 'glute_bridge_hold',
+    name: 'Glute Bridge Hold',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['glutes', 'hamstrings', 'core'],
+    zoneLabel: 'Glutes • Stability • Breath',
+    cycleMs: 4800,
+    keyframes: [
+      sideFrame({
+        head: [60, 160], neck: [74, 164],
+        shL: [86, 166], shR: [90, 167],
+        elL: [104, 174], elR: [108, 174],
+        haL: [128, 174], haR: [132, 174],
+        hip: [136, 134],
+        knL: [176, 124], knR: [180, 126],
+        anL: [190, 172], anR: [194, 172],
+        foL: [204, 174], foR: [208, 174],
+      }),
+      sideFrame({
+        head: [60, 160], neck: [74, 164],
+        shL: [86, 166], shR: [90, 167],
+        elL: [104, 174], elR: [108, 174],
+        haL: [128, 174], haR: [132, 174],
+        hip: [136, 131],
+        knL: [176, 122], knR: [180, 124],
+        anL: [190, 172], anR: [194, 172],
+        foL: [204, 174], foR: [208, 174],
+      }),
+      sideFrame({
+        head: [60, 160], neck: [74, 164],
+        shL: [86, 166], shR: [90, 167],
+        elL: [104, 174], elR: [108, 174],
+        haL: [128, 174], haR: [132, 174],
+        hip: [136, 134],
+        knL: [176, 124], knR: [180, 126],
+        anL: [190, 172], anR: [194, 172],
+        foL: [204, 174], foR: [208, 174],
+      }),
+    ],
+    cues: [
+      'Hold hips calmly lifted with steady, soft breathing.',
+      'Keep chin slightly away from chest and arms relaxed by your sides.',
+      'Lower gently anytime you want a brief pause.',
+    ],
+  },
+
+  knee_pushup: {
+    id: 'knee_pushup',
+    name: 'Knee / Tabletop Push-Up',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['chest', 'shoulders', 'triceps'],
+    zoneLabel: 'Arms • Chest • Gentle Core',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [200, 108], neck: [188, 114],
+        shL: [178, 122], shR: [182, 123],
+        elL: [178, 148], elR: [182, 149],
+        haL: [180, 174], haR: [184, 174],
+        hip: [128, 134],
+        knL: [100, 170], knR: [104, 170],
+        anL: [62, 170], anR: [66, 170],
+        foL: [54, 162], foR: [58, 162],
+      }),
+      sideFrame({
+        head: [200, 136], neck: [188, 140],
+        shL: [178, 144], shR: [182, 145],
+        elL: [160, 152], elR: [164, 153],
+        haL: [180, 174], haR: [184, 174],
+        hip: [128, 148],
+        knL: [100, 170], knR: [104, 170],
+        anL: [62, 170], anR: [66, 170],
+        foL: [54, 162], foR: [58, 162],
+      }),
+      sideFrame({
+        head: [200, 108], neck: [188, 114],
+        shL: [178, 122], shR: [182, 123],
+        elL: [178, 148], elR: [182, 149],
+        haL: [180, 174], haR: [184, 174],
+        hip: [128, 134],
+        knL: [100, 170], knR: [104, 170],
+        anL: [62, 170], anR: [66, 170],
+        foL: [54, 162], foR: [58, 162],
+      }),
+    ],
+    cues: [
+      'Knees padded comfortably on your mat; hands under shoulders.',
+      'Bend elbows gently back and down only as far as feels sturdy.',
+      'Press calmly back up with soft neck.',
+    ],
+  },
+
+  seated_cactus_squeeze: {
+    id: 'seated_cactus_squeeze',
+    name: 'Seated Cactus Arm Squeeze',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['upper-back', 'shoulders', 'chest'],
+    zoneLabel: 'Upper Back • Posture • Shoulders',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [140, 58], neck: [140, 72],
+        shL: [120, 86], shR: [160, 86],
+        elL: [92, 84], elR: [188, 84],
+        haL: [92, 54], haR: [188, 54],
+        hip: [140, 136],
+        knL: [112, 162], knR: [168, 162],
+        anL: [134, 172], anR: [146, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+      sideFrame({
+        head: [140, 58], neck: [140, 72],
+        shL: [120, 86], shR: [160, 86],
+        elL: [102, 102], elR: [178, 102],
+        haL: [98, 70], haR: [182, 70],
+        hip: [140, 136],
+        knL: [112, 162], knR: [168, 162],
+        anL: [134, 172], anR: [146, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+      sideFrame({
+        head: [140, 58], neck: [140, 72],
+        shL: [120, 86], shR: [160, 86],
+        elL: [92, 84], elR: [188, 84],
+        haL: [92, 54], haR: [188, 54],
+        hip: [140, 136],
+        knL: [112, 162], knR: [168, 162],
+        anL: [134, 172], anR: [146, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+    ],
+    cues: [
+      'Front view: sit tall with elbows bent like a cactus (90°).',
+      'Gently draw elbows slightly back and down, squeezing shoulder blades.',
+      'Hold a calm beat, then soften forward and repeat.',
+    ],
+  },
+
+  bird_dog: {
+    id: 'bird_dog',
+    name: 'Slow Bird-Dog',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['core', 'glutes', 'upper-back'],
+    zoneLabel: 'Balance • Core • Lower Back',
+    cycleMs: 5200,
+    keyframes: [
+      // All fours neutral
+      sideFrame({
+        head: [190, 104], neck: [178, 112],
+        shL: [166, 118], shR: [170, 119],
+        elL: [168, 146], elR: [172, 147],
+        haL: [170, 174], haR: [174, 174],
+        hip: [118, 120],
+        knL: [118, 170], knR: [122, 170],
+        anL: [74, 172], anR: [78, 172],
+        foL: [62, 174], foR: [66, 174],
+      }),
+      // Opposite arm & leg extended calmly
+      sideFrame({
+        head: [190, 104], neck: [178, 112],
+        shL: [166, 118], shR: [170, 119],
+        elL: [198, 112], elR: [172, 147],
+        haL: [228, 108], haR: [174, 174],
+        hip: [118, 120],
+        knL: [76, 120], knR: [122, 170],
+        anL: [36, 122], anR: [78, 172],
+        foL: [30, 132], foR: [66, 174],
+      }),
+      sideFrame({
+        head: [190, 104], neck: [178, 112],
+        shL: [166, 118], shR: [170, 119],
+        elL: [168, 146], elR: [172, 147],
+        haL: [170, 174], haR: [174, 174],
+        hip: [118, 120],
+        knL: [118, 170], knR: [122, 170],
+        anL: [74, 172], anR: [78, 172],
+        foL: [62, 174], foR: [66, 174],
+      }),
+    ],
+    cues: [
+      'Start comfortably on hands and knees.',
+      'Reach right arm forward and left leg straight back, staying level.',
+      'Return softly to mat and switch sides.',
+    ],
+  },
+
+  standing_calf_raise: {
+    id: 'standing_calf_raise',
+    name: 'Slow Standing Calf Raise',
+    category: 'strength',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['calves', 'achilles'],
+    zoneLabel: 'Calves • Ankles • Balance',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [140, 66], shR: [144, 67],
+        elL: [144, 94], elR: [148, 94],
+        haL: [148, 114], haR: [152, 114],
+        hip: [140, 112],
+        knL: [142, 144], knR: [144, 144],
+        anL: [140, 172], anR: [142, 172],
+        foL: [154, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [140, 30], neck: [140, 44],
+        shL: [140, 54], shR: [144, 55],
+        elL: [144, 82], elR: [148, 82],
+        haL: [148, 102], haR: [152, 102],
+        hip: [140, 100],
+        knL: [142, 132], knR: [144, 132],
+        anL: [146, 158], anR: [148, 158],
+        foL: [154, 174], foR: [156, 174],
+      }),
+      sideFrame({
+        head: [140, 42], neck: [140, 56],
+        shL: [140, 66], shR: [144, 67],
+        elL: [144, 94], elR: [148, 94],
+        haL: [148, 114], haR: [152, 114],
+        hip: [140, 112],
+        knL: [142, 144], knR: [144, 144],
+        anL: [140, 172], anR: [142, 172],
+        foL: [154, 174], foR: [156, 174],
+      }),
+    ],
+    cues: [
+      'Stand tall on both feet centered on your mat.',
+      'Rise gently onto balls of feet and pause for a steady breath.',
+      'Lower heels softly back down with control.',
+    ],
+  },
+
+  seated_clasped_chest_opener: {
+    id: 'seated_clasped_chest_opener',
+    name: 'Seated Clasped-Hands Chest Opener',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['chest', 'shoulders', 'spine'],
+    zoneLabel: 'Chest • Front Shoulders • Posture',
+    cycleMs: 5500,
+    keyframes: [
+      sideFrame({
+        head: [146, 62], neck: [144, 76],
+        shL: [140, 88], shR: [144, 89],
+        elL: [124, 108], elR: [128, 109],
+        haL: [110, 128], haR: [114, 129],
+        hip: [138, 138],
+        knL: [176, 158], knR: [180, 160],
+        anL: [148, 172], anR: [152, 172],
+        foL: [140, 174], foR: [144, 174],
+      }),
+      sideFrame({
+        head: [148, 60], neck: [146, 74],
+        shL: [142, 86], shR: [146, 87],
+        elL: [118, 106], elR: [122, 107],
+        haL: [98, 120], haR: [102, 121],
+        hip: [138, 138],
+        knL: [176, 158], knR: [180, 160],
+        anL: [148, 172], anR: [152, 172],
+        foL: [140, 174], foR: [144, 174],
+      }),
+      sideFrame({
+        head: [146, 62], neck: [144, 76],
+        shL: [140, 88], shR: [144, 89],
+        elL: [124, 108], elR: [128, 109],
+        haL: [110, 128], haR: [114, 129],
+        hip: [138, 138],
+        knL: [176, 158], knR: [180, 160],
+        anL: [148, 172], anR: [152, 172],
+        foL: [140, 174], foR: [144, 174],
+      }),
+    ],
+    cues: [
+      'Sit cross-legged comfortably; interlace fingers gently behind lower back.',
+      'Lift sternum softly and draw shoulders away from ears.',
+      'Keep breathing slow and open across the collarbones.',
+    ],
+  },
+
+  childs_pose: {
+    id: 'childs_pose',
+    name: "Child's Pose",
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['spine', 'hips', 'shoulders'],
+    zoneLabel: 'Low Back • Hips • Calm Rest',
+    cycleMs: 6500,
+    keyframes: [
+      sideFrame({
+        head: [168, 156], neck: [154, 152],
+        shL: [142, 148], shR: [146, 149],
+        elL: [180, 166], elR: [184, 167],
+        haL: [216, 174], haR: [220, 174],
+        hip: [84, 150],
+        knL: [122, 170], knR: [126, 170],
+        anL: [72, 172], anR: [76, 172],
+        foL: [58, 174], foR: [62, 174],
+      }),
+      sideFrame({
+        head: [170, 164], neck: [156, 158],
+        shL: [144, 154], shR: [148, 155],
+        elL: [182, 170], elR: [186, 170],
+        haL: [220, 174], haR: [224, 174],
+        hip: [82, 152],
+        knL: [122, 170], knR: [126, 170],
+        anL: [72, 172], anR: [76, 172],
+        foL: [58, 174], foR: [62, 174],
+      }),
+      sideFrame({
+        head: [168, 156], neck: [154, 152],
+        shL: [142, 148], shR: [146, 149],
+        elL: [180, 166], elR: [184, 167],
+        haL: [216, 174], haR: [220, 174],
+        hip: [84, 150],
+        knL: [122, 170], knR: [126, 170],
+        anL: [72, 172], anR: [76, 172],
+        foL: [58, 174], foR: [62, 174],
+      }),
+    ],
+    cues: [
+      'Sit hips comfortably back toward heels; knees as wide as feels good.',
+      'Rest forehead softly on the mat (or stacked hands).',
+      'Breathe into the back of your ribs and let tension dissolve.',
+    ],
+  },
+
+  thread_the_needle: {
+    id: 'thread_the_needle',
+    name: 'Thread-the-Needle',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['shoulders', 'upper-back', 'spine'],
+    zoneLabel: 'Shoulders • Upper Back • Twist',
+    cycleMs: 6000,
+    keyframes: [
+      sideFrame({
+        head: [184, 144], neck: [172, 140],
+        shL: [162, 136], shR: [166, 146],
+        elL: [188, 152], elR: [148, 168],
+        haL: [216, 166], haR: [126, 172],
+        hip: [106, 114],
+        knL: [106, 170], knR: [110, 170],
+        anL: [62, 172], anR: [66, 172],
+        foL: [50, 174], foR: [54, 174],
+      }),
+      sideFrame({
+        head: [186, 156], neck: [174, 152],
+        shL: [164, 148], shR: [168, 158],
+        elL: [192, 158], elR: [144, 170],
+        haL: [220, 170], haR: [118, 174],
+        hip: [106, 116],
+        knL: [106, 170], knR: [110, 170],
+        anL: [62, 172], anR: [66, 172],
+        foL: [50, 174], foR: [54, 174],
+      }),
+      sideFrame({
+        head: [184, 144], neck: [172, 140],
+        shL: [162, 136], shR: [166, 146],
+        elL: [188, 152], elR: [148, 168],
+        haL: [216, 166], haR: [126, 172],
+        hip: [106, 114],
+        knL: [106, 170], knR: [110, 170],
+        anL: [62, 172], anR: [66, 172],
+        foL: [50, 174], foR: [54, 174],
+      }),
+    ],
+    cues: [
+      'From all fours, slide one arm gently underneath your chest.',
+      'Rest side of head and shoulder softly on your mat.',
+      'Breathe slowly between your shoulder blades, then switch sides.',
+    ],
+  },
+
+  knees_to_chest: {
+    id: 'knees_to_chest',
+    name: 'Knees-to-Chest Rock',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['spine', 'glutes', 'hips'],
+    zoneLabel: 'Lower Back Massage • Hips',
+    cycleMs: 4200,
+    keyframes: [
+      sideFrame({
+        head: [78, 160], neck: [92, 164],
+        shL: [104, 168], shR: [108, 168],
+        elL: [130, 148], elR: [134, 148],
+        haL: [158, 128], haR: [162, 128],
+        hip: [152, 166],
+        knL: [156, 122], knR: [162, 124],
+        anL: [176, 144], anR: [182, 146],
+        foL: [184, 152], foR: [190, 154],
+      }),
+      sideFrame({
+        head: [80, 158], neck: [94, 162],
+        shL: [106, 166], shR: [110, 166],
+        elL: [126, 146], elR: [130, 146],
+        haL: [148, 126], haR: [152, 126],
+        hip: [150, 162],
+        knL: [142, 120], knR: [148, 122],
+        anL: [166, 140], anR: [172, 142],
+        foL: [174, 148], foR: [180, 150],
+      }),
+      sideFrame({
+        head: [78, 160], neck: [92, 164],
+        shL: [104, 168], shR: [108, 168],
+        elL: [130, 148], elR: [134, 148],
+        haL: [158, 128], haR: [162, 128],
+        hip: [152, 166],
+        knL: [156, 122], knR: [162, 124],
+        anL: [176, 144], anR: [182, 146],
+        foL: [184, 152], foR: [190, 154],
+      }),
+    ],
+    cues: [
+      'Hug both knees softly toward your chest while lying on your back.',
+      'Rock gently side-to-side to massage your lower back.',
+      'Relax shoulders and jaw completely.',
+    ],
+  },
+
+  reclined_figure_4: {
+    id: 'reclined_figure_4',
+    name: 'Reclined Figure-4',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['glutes', 'hips'],
+    zoneLabel: 'Deep Glutes • Hip Release',
+    cycleMs: 6500,
+    keyframes: [
+      sideFrame({
+        head: [66, 160], neck: [80, 164],
+        shL: [92, 168], shR: [96, 168],
+        elL: [118, 156], elR: [122, 156],
+        haL: [148, 142], haR: [152, 142],
+        hip: [142, 168],
+        knL: [176, 130], knR: [156, 126],
+        anL: [204, 148], anR: [176, 132],
+        foL: [214, 142], foR: [184, 126],
+      }),
+      sideFrame({
+        head: [66, 160], neck: [80, 164],
+        shL: [92, 168], shR: [96, 168],
+        elL: [116, 152], elR: [120, 152],
+        haL: [144, 134], haR: [148, 134],
+        hip: [142, 166],
+        knL: [164, 124], knR: [148, 120],
+        anL: [194, 138], anR: [166, 126],
+        foL: [204, 132], foR: [174, 120],
+      }),
+      sideFrame({
+        head: [66, 160], neck: [80, 164],
+        shL: [92, 168], shR: [96, 168],
+        elL: [118, 156], elR: [122, 156],
+        haL: [148, 142], haR: [152, 142],
+        hip: [142, 168],
+        knL: [176, 130], knR: [156, 126],
+        anL: [204, 148], anR: [176, 132],
+        foL: [214, 142], foR: [184, 126],
+      }),
+    ],
+    cues: [
+      'Cross one ankle gently over the opposite thigh.',
+      'Hold behind the thigh and draw both legs comfortably toward you.',
+      'Keep head and shoulders resting softly on the mat.',
+    ],
+  },
+
+  seated_spinal_twist: {
+    id: 'seated_spinal_twist',
+    name: 'Seated Spinal Twist',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['spine', 'hips', 'shoulders'],
+    zoneLabel: 'Spine Rotation • Waist • Posture',
+    cycleMs: 6000,
+    keyframes: [
+      sideFrame({
+        head: [140, 62], neck: [140, 76],
+        shL: [122, 88], shR: [158, 88],
+        elL: [114, 118], elR: [166, 118],
+        haL: [128, 148], haR: [160, 148],
+        hip: [140, 138],
+        knL: [116, 162], knR: [164, 162],
+        anL: [134, 172], anR: [146, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+      sideFrame({
+        head: [148, 62], neck: [142, 76],
+        shL: [126, 86], shR: [158, 92],
+        elL: [140, 114], elR: [172, 122],
+        haL: [158, 144], haR: [170, 166],
+        hip: [140, 138],
+        knL: [116, 162], knR: [164, 162],
+        anL: [134, 172], anR: [146, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+      sideFrame({
+        head: [140, 62], neck: [140, 76],
+        shL: [122, 88], shR: [158, 88],
+        elL: [114, 118], elR: [166, 118],
+        haL: [128, 148], haR: [160, 148],
+        hip: [140, 138],
+        knL: [116, 162], knR: [164, 162],
+        anL: [134, 172], anR: [146, 172],
+        foL: [140, 174], foR: [140, 174],
+      }),
+    ],
+    cues: [
+      'Sit tall first — lengthen spine on an inhale.',
+      'Exhale and turn gently from mid-back, resting fingertips lightly behind you.',
+      'Keep both sit-bones rooted comfortably on your mat.',
+    ],
+  },
+
+  reclined_hamstring: {
+    id: 'reclined_hamstring',
+    name: 'Reclined Hamstring Stretch',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['hamstrings', 'calves'],
+    zoneLabel: 'Hamstrings • Calves • Low Back',
+    cycleMs: 6500,
+    keyframes: [
+      sideFrame({
+        head: [66, 160], neck: [80, 164],
+        shL: [92, 168], shR: [96, 168],
+        elL: [118, 146], elR: [122, 146],
+        haL: [144, 122], haR: [148, 122],
+        hip: [142, 168],
+        knL: [148, 122], knR: [184, 168],
+        anL: [154, 74], anR: [224, 170],
+        foL: [144, 68], foR: [232, 160],
+      }),
+      sideFrame({
+        head: [66, 160], neck: [80, 164],
+        shL: [92, 168], shR: [96, 168],
+        elL: [114, 142], elR: [118, 142],
+        haL: [136, 118], haR: [140, 118],
+        hip: [142, 168],
+        knL: [138, 122], knR: [184, 168],
+        anL: [138, 72], anR: [224, 170],
+        foL: [128, 66], foR: [232, 160],
+      }),
+      sideFrame({
+        head: [66, 160], neck: [80, 164],
+        shL: [92, 168], shR: [96, 168],
+        elL: [118, 146], elR: [122, 146],
+        haL: [144, 122], haR: [148, 122],
+        hip: [142, 168],
+        knL: [148, 122], knR: [184, 168],
+        anL: [154, 74], anR: [224, 170],
+        foL: [144, 68], foR: [232, 160],
+      }),
+    ],
+    cues: [
+      'Hold gently behind calf or thigh (or wrap a soft dupatta/towel around foot).',
+      'Keep opposite leg bent or flat — whichever supports your back best.',
+      'Breathe slowly and keep knee softly unlocked.',
+    ],
+  },
+
+  savasana_breathing: {
+    id: 'savasana_breathing',
+    name: 'Savasana & Nasal Breathing',
+    category: 'yoga',
+    inMamiPlan: true,
+    prop: 'mat',
+    targetZones: ['core', 'spine', 'neck'],
+    zoneLabel: 'Deep Rest • Breath • Nervous System',
+    cycleMs: 8000,
+    keyframes: [
+      sideFrame({
+        head: [54, 162], neck: [68, 166],
+        shL: [80, 168], shR: [84, 170],
+        elL: [104, 172], elR: [108, 174],
+        haL: [126, 170], haR: [132, 174],
+        hip: [138, 168],
+        knL: [182, 168], knR: [186, 170],
+        anL: [222, 170], anR: [226, 172],
+        foL: [232, 160], foR: [236, 162],
+      }),
+      sideFrame({
+        head: [54, 162], neck: [68, 166],
+        shL: [80, 167], shR: [84, 169],
+        elL: [104, 171], elR: [108, 173],
+        haL: [126, 167], haR: [132, 173],
+        hip: [138, 167],
+        knL: [182, 168], knR: [186, 170],
+        anL: [222, 170], anR: [226, 172],
+        foL: [232, 160], foR: [236, 162],
+      }),
+      sideFrame({
+        head: [54, 162], neck: [68, 166],
+        shL: [80, 168], shR: [84, 170],
+        elL: [104, 172], elR: [108, 174],
+        haL: [126, 170], haR: [132, 174],
+        hip: [138, 168],
+        knL: [182, 168], knR: [186, 170],
+        anL: [222, 170], anR: [226, 172],
+        foL: [232, 160], foR: [236, 162],
+      }),
+    ],
+    cues: [
+      'Rest comfortably on your back with palms softly open (or one hand on belly).',
+      'Try calm nasal breathing or gentle Anulom Vilom (alternate nostril).',
+      'Let feet fall outward, soften jaw, and enjoy complete stillness.',
     ],
   },
 };

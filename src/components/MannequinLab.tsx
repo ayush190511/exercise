@@ -1,16 +1,16 @@
 import React, { useMemo, useState } from 'react';
 import { Play, Pause, Search, TrendingUp, CheckCircle2 } from 'lucide-react';
-import type { ExerciseCategory, PoseKey } from '../types/fitness';
+import type { ExerciseCategory, PoseId } from '../types/fitness';
 import { ALL_POSES_LIST, POSES } from '../data/poses';
 import { MannequinGuide } from './MannequinGuide';
 
 interface MannequinLabProps {
-  initialPoseKey?: PoseKey;
+  initialPoseId?: PoseId;
 }
 
-export const MannequinLab: React.FC<MannequinLabProps> = ({ initialPoseKey }) => {
-  const [selectedKey, setSelectedKey] = useState<PoseKey>(
-    initialPoseKey && POSES[initialPoseKey] ? initialPoseKey : 'slow-tempo-pushup'
+export const MannequinLab: React.FC<MannequinLabProps> = ({ initialPoseId }) => {
+  const [selectedId, setSelectedId] = useState<PoseId>(
+    initialPoseId && POSES[initialPoseId] ? initialPoseId : 'pushup_slow'
   );
   const [categoryFilter, setCategoryFilter] = useState<'all' | ExerciseCategory>('all');
   const [search, setSearch] = useState('');
@@ -19,7 +19,7 @@ export const MannequinLab: React.FC<MannequinLabProps> = ({ initialPoseKey }) =>
   const [scrubbing, setScrubbing] = useState(false);
   const [scrubValue, setScrubValue] = useState(0.5);
 
-  const pose = POSES[selectedKey] ?? POSES['slow-tempo-pushup'];
+  const pose = POSES[selectedId] ?? POSES.pushup_slow;
 
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
@@ -51,10 +51,11 @@ export const MannequinLab: React.FC<MannequinLabProps> = ({ initialPoseKey }) =>
       <section className="grid grid-cols-1 gap-5 rounded-3xl border border-sand bg-elevated p-4 sm:p-6 lg:grid-cols-12">
         <div className="space-y-3 lg:col-span-7">
           <MannequinGuide
-            poseKey={selectedKey}
+            poseId={selectedId}
             size="lg"
             speed={speed}
             paused={paused}
+            calmMode={pose.category === 'yoga'}
             controlledProgress={scrubbing ? scrubValue : undefined}
             emphasizeHold={scrubbing && scrubValue > 0.42 && scrubValue < 0.58}
             badgeLabel={
@@ -204,13 +205,13 @@ export const MannequinLab: React.FC<MannequinLabProps> = ({ initialPoseKey }) =>
       {/* Pose Gallery Grid */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
         {filtered.map((item) => {
-          const active = item.key === selectedKey;
+          const active = item.id === selectedId;
           return (
             <button
-              key={item.key}
+              key={item.id}
               type="button"
               onClick={() => {
-                setSelectedKey(item.key);
+                setSelectedId(item.id);
                 setScrubbing(false);
                 setPaused(false);
               }}
@@ -220,7 +221,7 @@ export const MannequinLab: React.FC<MannequinLabProps> = ({ initialPoseKey }) =>
                   : 'border-sand bg-elevated hover:border-sand-strong'
               }`}
             >
-              <MannequinGuide poseKey={item.key} size="sm" paused={!active} />
+              <MannequinGuide poseId={item.id} calmMode={item.category === 'yoga'} size="sm" paused={!active} />
               <div className="mt-2 min-w-0">
                 <div className="truncate text-xs font-semibold text-main">{item.name}</div>
                 <div className="mt-0.5 flex items-center justify-between text-[10px] text-muted">

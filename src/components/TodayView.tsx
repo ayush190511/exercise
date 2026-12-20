@@ -20,7 +20,7 @@ import type {
   SaturdayMode,
   TimeSlotOption,
 } from '../types/fitness';
-import { DAYS_ORDER, DAY_META, getDayPlan, getTimeSlotLabel } from '../data/schedule';
+import { DAYS_ORDER, DAY_META, getMyDayPlan, getTimeSlotLabel } from '../data/myPlan';
 import {
   getDateForDayInWeek,
   getEffectiveSets,
@@ -43,7 +43,7 @@ interface TodayViewProps {
   onUpdateNutrition: (dateStr: string, patch: Partial<DayLog['nutrition']>) => void;
   onOpenTimer: (exercises: ExerciseItem[], startIndex: number, dateStr: string) => void;
   onFlipSaturday: (saturdayStr: string, nextMode: SaturdayMode) => void;
-  onOpenPoseInLab: (poseKey: ExerciseItem['poseKey']) => void;
+  onOpenPoseInLab: (poseId: ExerciseItem['poseId']) => void;
 }
 
 const SECTION_META: { key: ExerciseCategory; label: string; icon: React.ReactNode }[] = [
@@ -66,7 +66,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
   onOpenPoseInLab,
 }) => {
   const plan = useMemo(
-    () => getDayPlan(selectedDay, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes),
+    () => getMyDayPlan(selectedDay, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes),
     [selectedDay, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes]
   );
 
@@ -113,7 +113,7 @@ export const TodayView: React.FC<TodayViewProps> = ({
           const dDate = getDateForDayInWeek(weekCtx.mondayDate, day);
           const dStr = toLocalDateString(dDate);
           const dLog = logs[dStr];
-          const dPlan = getDayPlan(day, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes);
+          const dPlan = getMyDayPlan(day, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes);
           const dDone = dLog
             ? dPlan.exercises.filter((e) => dLog.completedExerciseIds.includes(e.id)).length
             : 0;
@@ -308,11 +308,11 @@ export const TodayView: React.FC<TodayViewProps> = ({
                     {/* Mini Animated SVG Mannequin Thumbnail */}
                     <button
                       type="button"
-                      onClick={() => onOpenPoseInLab(exercise.poseKey)}
+                      onClick={() => onOpenPoseInLab(exercise.poseId)}
                       className="hidden w-24 shrink-0 overflow-hidden rounded-xl transition-transform hover:scale-[1.02] sm:block"
                       title={`Inspect ${exercise.name} in Mannequin Lab`}
                     >
-                      <MannequinGuide poseKey={exercise.poseKey} size="sm" />
+                      <MannequinGuide poseId={exercise.poseId} calmMode={exercise.category === 'yoga'} size="sm" />
                     </button>
 
                     {/* Details */}

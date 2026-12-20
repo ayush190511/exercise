@@ -13,7 +13,7 @@ import {
   Award,
 } from 'lucide-react';
 import type { ComputedWeekContext, FitnessStore, WeighInEntry } from '../types/fitness';
-import { PROGRESSION_RULES } from '../data/schedule';
+import { PROGRESSION_RULES } from '../data/myPlan';
 import {
   diffInDays,
   parseLocalDate,

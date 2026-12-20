@@ -1,9 +1,9 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import type { JointPoint, MannequinFrame, MuscleZone, PoseKey } from '../types/fitness';
+import type { JointPoint, MannequinFrame, MuscleZone, PoseId } from '../types/fitness';
 import { POSES } from '../data/poses';
 
 export interface MannequinGuideProps {
-  poseKey: PoseKey;
+  poseId: PoseId;
   /** Animation playback speed multiplier (default 1) */
   speed?: number;
   /** Pause free playback */
@@ -11,14 +11,13 @@ export interface MannequinGuideProps {
   /**
    * Optional controlled normalized phase (0..1).
    * 0 = start/top, 0.5 = peak/bottom, 1 = end/top.
-   * When provided (e.g., synced to 3-2-1 Strength Timer), overrides internal rAF loop.
    */
   controlledProgress?: number;
-  /** Highlights active muscle/tendon zones with a stronger pulse (e.g., during 2s bottom hold) */
+  /** Emphasize active muscle/tendon zones with a stronger pulse (e.g., 2s pause) */
   emphasizeHold?: boolean;
-  /** Compact size for inline cards vs full hero size */
+  /** Use calm breath-synced rhythm (for Mami's Plan & gentle yoga) */
+  calmMode?: boolean;
   size?: 'sm' | 'md' | 'lg';
-  /** Optional subtle caption displayed in corner */
   badgeLabel?: string;
   className?: string;
 }
@@ -66,7 +65,6 @@ function interpolateFrame(
   };
 }
 
-/** Crisp stick segment with rounded anatomical end caps */
 function Stick({
   a,
   b,
@@ -94,21 +92,26 @@ function Stick({
   );
 }
 
-/** Clean burnt-copper active muscle / tendon highlight directly along the stickman segments */
+/** Active zone highlight: burnt copper for run/strength, forest green for yoga/mobility */
 function StickHighlightOverlay({
   frame,
   shoulderMid,
   zones,
   pulse,
+  highlightColor,
 }: {
   frame: MannequinFrame;
   shoulderMid: JointPoint;
   zones: MuscleZone[];
   pulse: boolean;
+  highlightColor: string;
 }) {
   const has = (z: MuscleZone) => zones.includes(z);
   const segs: { a: JointPoint; b: JointPoint; w: number }[] = [];
 
+  if (has('neck')) {
+    segs.push({ a: shoulderMid, b: frame.head, w: 9 });
+  }
   if (has('chest')) {
     segs.push({
       a: lerpPoint(shoulderMid, frame.hip, 0.08),
@@ -199,7 +202,7 @@ function StickHighlightOverlay({
             y1={s.a.y}
             x2={s.b.x}
             y2={s.b.y}
-            stroke="var(--figure-highlight)"
+            stroke={highlightColor}
             strokeWidth={s.w + 4}
             strokeLinecap="round"
             opacity={pulse ? 0.28 : 0.14}
@@ -209,7 +212,7 @@ function StickHighlightOverlay({
             y1={s.a.y}
             x2={s.b.x}
             y2={s.b.y}
-            stroke="var(--figure-highlight)"
+            stroke={highlightColor}
             strokeWidth={Math.max(4.5, s.w * 0.52)}
             strokeLinecap="round"
             opacity={pulse ? 0.92 : 0.65}
@@ -220,17 +223,31 @@ function StickHighlightOverlay({
   );
 }
 
+const FRONT_OR_TOP_POSES = new Set<PoseId>([
+  'reverse_snow_angel',
+  'prone_ytw',
+  'butterfly_fold',
+  'neck_shoulder_rolls',
+  'arm_wrist_circles',
+  'standing_side_bend',
+  'hip_ankle_circles',
+  'overhead_arm_sweeps',
+  'seated_cactus_squeeze',
+  'seated_spinal_twist',
+]);
+
 export const MannequinGuide: React.FC<MannequinGuideProps> = ({
-  poseKey,
+  poseId,
   speed = 1,
   paused = false,
   controlledProgress,
   emphasizeHold = false,
+  calmMode = false,
   size = 'md',
   badgeLabel,
   className = '',
 }) => {
-  const pose = POSES[poseKey] ?? POSES['steady-jog'];
+  const pose = POSES[poseId] ?? POSES.easy_jog;
   const [internalProgress, setInternalProgress] = useState(0);
   const rafRef = useRef<number | null>(null);
   const elapsedRef = useRef(0);
@@ -242,7 +259,7 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
     elapsedRef.current = 0;
     lastTsRef.current = null;
     setInternalProgress(0);
-  }, [poseKey]);
+  }, [poseId]);
 
   useEffect(() => {
     if (isControlled || paused) {
@@ -251,7 +268,8 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
       return;
     }
 
-    const cycleMs = Math.max(400, pose.cycleMs / Math.max(0.15, speed));
+    const paceMultiplier = calmMode ? 0.72 * speed : speed;
+    const cycleMs = Math.max(400, pose.cycleMs / Math.max(0.15, paceMultiplier));
 
     const tick = (ts: number) => {
       if (lastTsRef.current === null) {
@@ -263,7 +281,7 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
       const raw = elapsedRef.current / cycleMs;
 
       let shaped = raw;
-      if (pose.holdPeak) {
+      if (pose.holdPeak && !calmMode) {
         if (raw < 0.44) {
           shaped = (raw / 0.44) * 0.5;
         } else if (raw < 0.72) {
@@ -282,7 +300,7 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
       if (rafRef.current) cancelAnimationFrame(rafRef.current);
       lastTsRef.current = null;
     };
-  }, [isControlled, paused, pose.cycleMs, pose.holdPeak, speed]);
+  }, [isControlled, paused, pose.cycleMs, pose.holdPeak, speed, calmMode]);
 
   const progress = isControlled ? controlledProgress! : internalProgress;
 
@@ -299,19 +317,17 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
     [frame.shoulderL, frame.shoulderR]
   );
 
+  const isYoga = pose.category === 'yoga';
+  const highlightColor = isYoga ? 'var(--figure-highlight-yoga)' : 'var(--figure-highlight)';
+
   const autoHoldPulse =
-    emphasizeHold || (pose.holdPeak && progress > 0.44 && progress < 0.56);
+    emphasizeHold || (pose.holdPeak && !calmMode && progress > 0.44 && progress < 0.56);
 
   const heightClass =
     size === 'sm' ? 'h-24' : size === 'lg' ? 'h-56 sm:h-64' : 'h-44 sm:h-48';
 
-  const isOverheadMatPose =
-    pose.key === 'reverse-snow-angel' || pose.key === 'prone-ytw';
-  const isFrontViewPose = pose.key === 'butterfly-fold';
-  const isFrontOrTop = isOverheadMatPose || isFrontViewPose;
-
-  // Human-ratio stroke weights (~7.5-head athletic stickman)
-  // Head radius ~9.2px (diameter 18.4px ≈ 1 head on a ~140px standing frame)
+  const isOverheadMatPose = pose.id === 'reverse_snow_angel' || pose.id === 'prone_ytw';
+  const isFrontOrTop = FRONT_OR_TOP_POSES.has(pose.id);
   const HEAD_R = 9.2;
 
   return (
@@ -325,7 +341,6 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
         className="h-full w-full select-none"
         preserveAspectRatio="xMidYMid meet"
       >
-        {/* Minimal environment props */}
         {isOverheadMatPose ? (
           <rect
             x="88"
@@ -366,17 +381,16 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
         )}
 
         {pose.prop === 'wall' && (
-          <g opacity="0.72">
-            <line
-              x1={pose.propConfig?.wallX ?? 98}
-              y1="20"
-              x2={pose.propConfig?.wallX ?? 98}
-              y2="176"
-              stroke="var(--figure-prop)"
-              strokeWidth="4"
-              strokeLinecap="round"
-            />
-          </g>
+          <line
+            x1={pose.propConfig?.wallX ?? 98}
+            y1="20"
+            x2={pose.propConfig?.wallX ?? 98}
+            y2="176"
+            stroke="var(--figure-prop)"
+            strokeWidth="4"
+            strokeLinecap="round"
+            opacity="0.72"
+          />
         )}
 
         {pose.prop === 'doorframe' && (
@@ -444,45 +458,38 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
           </g>
         )}
 
-        {/* ── FAR / BACK LIMBS (clean depth separation) ── */}
+        {/* Far / back limbs */}
         <g>
           <Stick a={frame.hip} b={frame.kneeR} width={5.8} color="var(--figure-body-back)" opacity={isFrontOrTop ? 1 : 0.72} />
           <Stick a={frame.kneeR} b={frame.ankleR} width={5.0} color="var(--figure-body-back)" opacity={isFrontOrTop ? 1 : 0.72} />
           <Stick a={frame.ankleR} b={frame.footR} width={4.6} color="var(--figure-body-back)" opacity={isFrontOrTop ? 1 : 0.72} />
-
           <Stick a={frame.shoulderR} b={frame.elbowR} width={4.6} color="var(--figure-body-back)" opacity={isFrontOrTop ? 1 : 0.68} />
           <Stick a={frame.elbowR} b={frame.handR} width={4.0} color="var(--figure-body-back)" opacity={isFrontOrTop ? 1 : 0.68} />
         </g>
 
-        {/* ── SPINE, SHOULDERS, NECK & PROPORTIONAL HEAD ── */}
+        {/* Spine, shoulder bar, neck & proportional head */}
         <g>
-          {/* Spine (shoulder midpoint to pelvis) */}
           <Stick a={shoulderMid} b={frame.hip} width={6.8} />
-          {/* Shoulder bar (natural anatomical width in front/top views) */}
           {isFrontOrTop && (
-            <Stick a={frame.shoulderL} b={frame.shoulderR} width={5.6} />
+            <>
+              <Stick a={frame.shoulderL} b={frame.shoulderR} width={5.6} />
+              <circle cx={frame.hip.x} cy={frame.hip.y} r="4.2" fill="var(--figure-body)" />
+            </>
           )}
-          {/* Pelvis hint bar for front/top symmetry */}
-          {isFrontOrTop && (
-            <circle cx={frame.hip.x} cy={frame.hip.y} r="4.2" fill="var(--figure-body)" />
-          )}
-          {/* Neck */}
           <Stick a={shoulderMid} b={frame.neck} width={4.2} />
-          {/* Clean proportional head */}
           <circle cx={frame.head.x} cy={frame.head.y} r={HEAD_R} fill="var(--figure-body)" />
         </g>
 
-        {/* ── NEAR / FRONT LIMBS (crisp stickman proportions) ── */}
+        {/* Near / front limbs */}
         <g>
           <Stick a={frame.hip} b={frame.kneeL} width={6.2} />
           <Stick a={frame.kneeL} b={frame.ankleL} width={5.2} />
           <Stick a={frame.ankleL} b={frame.footL} width={4.8} />
-
           <Stick a={frame.shoulderL} b={frame.elbowL} width={4.8} />
           <Stick a={frame.elbowL} b={frame.handL} width={4.2} />
         </g>
 
-        {/* ── SUBTLE ARTICULATED JOINT PINS ── */}
+        {/* Articulated joint pins */}
         {[frame.shoulderL, frame.elbowL, frame.hip, frame.kneeL, frame.ankleL].map(
           (pt, idx) => (
             <circle
@@ -496,23 +503,28 @@ export const MannequinGuide: React.FC<MannequinGuideProps> = ({
           )
         )}
 
-        {/* ── ACTIVE MUSCLE / TENDON HIGHLIGHTS ── */}
+        {/* Active muscle/tendon highlight (copper for run/strength, forest green for yoga) */}
         <StickHighlightOverlay
           frame={frame}
           shoulderMid={shoulderMid}
           zones={pose.targetZones}
           pulse={Boolean(autoHoldPulse)}
+          highlightColor={highlightColor}
         />
       </svg>
 
       {badgeLabel && (
-        <span className="pointer-events-none absolute top-2.5 left-2.5 rounded-full border border-sand bg-elevated/90 px-2.5 py-0.5 text-[11px] font-medium text-muted backdrop-blur-xs">
+        <span className="pointer-events-none absolute top-2.5 left-2.5 rounded-full border border-sand bg-elevated/92 px-2.5 py-0.5 text-[11px] font-medium text-muted backdrop-blur-xs">
           {badgeLabel}
         </span>
       )}
 
       {size !== 'sm' && (
-        <span className="pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-elevated/88 px-2.5 py-0.5 text-[10px] font-medium tracking-wide text-accent backdrop-blur-xs">
+        <span
+          className={`pointer-events-none absolute right-2.5 bottom-2.5 rounded-full bg-elevated/90 px-2.5 py-0.5 text-[10px] font-medium tracking-wide backdrop-blur-xs ${
+            isYoga ? 'text-success' : 'text-accent'
+          }`}
+        >
           {pose.zoneLabel}
         </span>
       )}

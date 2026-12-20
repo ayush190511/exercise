@@ -7,7 +7,7 @@ import type {
   SaturdayMode,
   TimeSlotOption,
 } from '../types/fitness';
-import { DAYS_ORDER, getDayPlan, getTimeSlotLabel } from '../data/schedule';
+import { DAYS_ORDER, getMyDayPlan, getTimeSlotLabel } from '../data/myPlan';
 import {
   formatShortDate,
   getDateForDayInWeek,
@@ -115,7 +115,7 @@ export const WeekView: React.FC<WeekViewProps> = ({
         {DAYS_ORDER.map((day) => {
           const dDate = getDateForDayInWeek(weekCtx.mondayDate, day);
           const dStr = toLocalDateString(dDate);
-          const plan = getDayPlan(day, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes);
+          const plan = getMyDayPlan(day, weekCtx.saturdayMode, weekCtx.extraLongRunMinutes);
           const log = logs[dStr];
           const done = log
             ? plan.exercises.filter((e) => log.completedExerciseIds.includes(e.id)).length

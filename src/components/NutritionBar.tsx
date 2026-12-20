@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Check, Droplets, Flame, Moon, Plus, Minus, Beef, ChevronDown, ChevronUp } from 'lucide-react';
 import type { DayLog } from '../types/fitness';
-import { NUTRITION_TARGETS } from '../data/schedule';
+import { NUTRITION_TARGETS } from '../data/myPlan';
 
 interface NutritionBarProps {
   log: DayLog;

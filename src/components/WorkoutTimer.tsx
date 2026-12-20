@@ -455,12 +455,12 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
     return 0.5 + ((tempoMs - 5000) / 1000) * 0.5; // 0.5 -> 1 (bottom to top)
   }, [exercise, resting, isRunning, tempoMs]);
 
-  const activePoseKey =
+  const activePoseId =
     exercise.isIntervalRun && currentIntervalInfo?.segment.phase === 'cooldown'
-      ? 'brisk-walk'
+      ? 'brisk_walk'
       : exercise.isIntervalRun && currentIntervalInfo?.segment.phase === 'easy'
-        ? 'steady-jog'
-        : exercise.poseKey;
+        ? 'easy_jog'
+        : exercise.poseId;
 
   const isHardInterval =
     exercise.isIntervalRun && currentIntervalInfo?.segment.phase === 'hard';
@@ -554,8 +554,9 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
         <div className="mx-auto flex max-w-2xl flex-col gap-4">
           {/* Mannequin Visual */}
           <MannequinGuide
-            poseKey={activePoseKey}
+            poseId={activePoseId}
             size="lg"
+            calmMode={isYoga}
             controlledProgress={syncedProgress}
             emphasizeHold={
               (exercise.category === 'strength' && !exercise.isStaticHold && isRunning && !resting && tempoStage === 'hold') ||
@@ -840,8 +841,13 @@ export const WorkoutTimer: React.FC<WorkoutTimerProps> = ({
                         : `${yogaSide} side`}
                     </span>
                   )}
-                  <span className="inline-flex items-center gap-1 rounded-full border border-sand bg-surface px-3 py-1 text-xs font-medium text-muted">
-                    <Wind className="h-3 w-3 text-accent" />
+                  <span className="inline-flex items-center gap-1.5 rounded-full border border-sand bg-surface px-3 py-1 text-xs font-medium text-muted">
+                    <span
+                      className={`inline-block h-2.5 w-2.5 rounded-full bg-success ${
+                        isRunning ? 'animate-breathe-ring' : 'opacity-45'
+                      }`}
+                    />
+                    <Wind className="h-3 w-3 text-success" />
                     {breathLabel}
                   </span>
                 </div>

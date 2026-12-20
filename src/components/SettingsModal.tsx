@@ -14,8 +14,15 @@ import {
   Clock,
   CheckCircle2,
   AlertCircle,
+  FlaskConical,
+  Link2,
 } from 'lucide-react';
-import type { AppSettings, ComputedWeekContext, FitnessStore, SaturdayMode } from '../types/fitness';
+import type {
+  AppSettings,
+  ComputedWeekContext,
+  FitnessStore,
+  SaturdayMode,
+} from '../types/fitness';
 import { exportStoreJson, parseImportedStore } from '../lib/storage';
 import { getOrdinalLabel, formatShortDate } from '../lib/dateEngine';
 
@@ -46,7 +53,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   if (!open) return null;
 
-  const { settings } = store;
+  const { settings, activeProfile } = store;
+  const isMami = activeProfile === 'mami';
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -65,6 +73,15 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
     e.target.value = '';
   };
 
+  const handleCopyLink = (profile: 'me' | 'mami') => {
+    if (typeof window === 'undefined') return;
+    const url = `${window.location.origin}${window.location.pathname}?profile=${profile}`;
+    navigator.clipboard?.writeText(url).then(
+      () => setStatusMsg({ type: 'ok', text: `Copied direct link for ${profile === 'mami' ? "Mami's Plan" : 'My Plan'}.` }),
+      () => setStatusMsg({ type: 'err', text: 'Copy failed — copy the URL from your address bar.' })
+    );
+  };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-[2px] sm:items-center sm:p-4"
@@ -80,10 +97,10 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         <div className="mb-5 flex items-center justify-between">
           <div>
             <h2 className="text-lg font-semibold tracking-tight text-main">
-              Settings & Schedule
+              Settings {isMami ? "• Mami's Plan" : '• My Plan'}
             </h2>
             <p className="text-xs text-muted">
-              100% stored locally in your browser. Zero accounts required.
+              Stored locally in your browser. Zero accounts required.
             </p>
           </div>
           <button
@@ -96,7 +113,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </button>
         </div>
 
-        <div className="space-y-5">
+        <div className="space-y-4">
           {/* Theme */}
           <div className="flex items-center justify-between rounded-2xl border border-sand bg-surface/60 p-3.5">
             <div className="flex items-center gap-3">
@@ -119,116 +136,180 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               }
               className="rounded-xl border border-sand bg-elevated px-3.5 py-1.5 text-xs font-semibold text-main hover:border-sand-strong"
             >
-              Switch to {settings.theme === 'dark' ? 'Light' : 'Dark'}
+              {settings.theme === 'dark' ? 'Light Mode' : 'Dark Mode'}
             </button>
           </div>
 
-          {/* Program Start Date */}
+          {/* Direct Bookmark Links */}
           <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
             <div className="mb-2 flex items-center gap-2">
-              <Calendar className="h-4 w-4 text-accent" />
-              <label htmlFor="start-date" className="text-sm font-medium text-main">
-                16-Week Program Start Date
-              </label>
+              <Link2 className="h-4 w-4 text-accent" />
+              <div className="text-sm font-medium text-main">Direct Profile Links</div>
             </div>
-            <input
-              id="start-date"
-              type="date"
-              value={settings.programStartDate}
-              onChange={(e) => {
-                if (e.target.value) {
-                  onUpdateSettings({ programStartDate: e.target.value });
-                }
-              }}
-              className="w-full rounded-xl border border-sand bg-elevated px-3 py-2 text-sm text-main outline-none focus:border-accent"
-            />
-            <p className="mt-1.5 text-xs text-muted">
-              Currently <strong className="text-main">Week {weekCtx.programWeek}</strong> ({weekCtx.phase} phase). Weeks 5 &amp; 11 automatically halve strength sets.
-            </p>
-          </div>
-
-          {/* Saturday Work/Off Override */}
-          <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
-            <div className="mb-1 flex items-center justify-between">
-              <div className="text-sm font-medium text-main">
-                This Week&apos;s Saturday Mode
-              </div>
-              <span className="rounded-full bg-elevated px-2 py-0.5 text-[11px] font-medium text-muted border border-sand">
-                {getOrdinalLabel(weekCtx.saturdayOrdinal)} Sat ({formatShortDate(weekCtx.saturdayDate)})
-              </span>
-            </div>
-            <p className="mb-3 text-xs text-muted">
-              Auto-detected as <strong className="text-main">{weekCtx.defaultSaturdayMode === 'off' ? 'Sat Off' : 'Sat Work'}</strong>
-              {weekCtx.saturdayIsOverridden ? ' (manually flipped for this week).' : '.'}
+            <p className="mb-2.5 text-xs text-muted">
+              Share or bookmark a direct URL so each phone opens its own plan automatically.
             </p>
             <div className="grid grid-cols-2 gap-2">
               <button
                 type="button"
-                onClick={() =>
-                  onToggleSaturdayOverride(
-                    weekCtx.saturdayStr,
-                    weekCtx.defaultSaturdayMode === 'off' ? null : 'off'
-                  )
-                }
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                  weekCtx.saturdayMode === 'off'
-                    ? 'border-accent bg-accent-soft text-accent'
-                    : 'border-sand bg-elevated text-main hover:border-sand-strong'
-                }`}
+                onClick={() => handleCopyLink('me')}
+                className="rounded-xl border border-sand bg-elevated px-3 py-2 text-xs font-semibold text-main hover:border-accent"
               >
-                Sat Off (Long Run Sat)
+                Copy ?profile=me
               </button>
               <button
                 type="button"
-                onClick={() =>
-                  onToggleSaturdayOverride(
-                    weekCtx.saturdayStr,
-                    weekCtx.defaultSaturdayMode === 'work' ? null : 'work'
-                  )
-                }
-                className={`rounded-xl border px-3 py-2 text-xs font-semibold transition-colors ${
-                  weekCtx.saturdayMode === 'work'
-                    ? 'border-accent bg-accent-soft text-accent'
-                    : 'border-sand bg-elevated text-main hover:border-sand-strong'
-                }`}
+                onClick={() => handleCopyLink('mami')}
+                className="rounded-xl border border-sand bg-elevated px-3 py-2 text-xs font-semibold text-success hover:border-success"
               >
-                Sat Work (45m Compact)
+                Copy ?profile=mami
               </button>
             </div>
           </div>
 
-          {/* Time-Slot Option A/B */}
+          {/* My Plan–only scheduling options */}
+          {!isMami && (
+            <>
+              <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
+                <div className="mb-2 flex items-center gap-2">
+                  <Calendar className="h-4 w-4 text-accent" />
+                  <label htmlFor="start-date" className="text-sm font-medium text-main">
+                    16-Week Program Start Date
+                  </label>
+                </div>
+                <input
+                  id="start-date"
+                  type="date"
+                  value={settings.programStartDate}
+                  onChange={(e) => {
+                    if (e.target.value) {
+                      onUpdateSettings({ programStartDate: e.target.value });
+                    }
+                  }}
+                  className="w-full rounded-xl border border-sand bg-elevated px-3 py-2 text-sm text-main outline-none focus:border-accent"
+                />
+                <p className="mt-1.5 text-xs text-muted">
+                  Currently <strong className="text-main">Week {weekCtx.programWeek}</strong> ({weekCtx.phase} phase). Weeks 5 &amp; 11 halve strength sets.
+                </p>
+              </div>
+
+              <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
+                <div className="mb-1 flex items-center justify-between">
+                  <div className="text-sm font-medium text-main">
+                    This Week&apos;s Saturday Mode
+                  </div>
+                  <span className="rounded-full border border-sand bg-elevated px-2 py-0.5 text-[11px] font-medium text-muted">
+                    {getOrdinalLabel(weekCtx.saturdayOrdinal)} Sat ({formatShortDate(weekCtx.saturdayDate)})
+                  </span>
+                </div>
+                <p className="mb-3 text-xs text-muted">
+                  Auto-detected: <strong className="text-main">{weekCtx.defaultSaturdayMode === 'off' ? 'Sat Off' : 'Sat Work'}</strong>
+                  {weekCtx.saturdayIsOverridden ? ' (manually flipped).' : '.'}
+                </p>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleSaturdayOverride(
+                        weekCtx.saturdayStr,
+                        weekCtx.defaultSaturdayMode === 'off' ? null : 'off'
+                      )
+                    }
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                      weekCtx.saturdayMode === 'off'
+                        ? 'border-accent bg-accent-soft text-accent'
+                        : 'border-sand bg-elevated text-main'
+                    }`}
+                  >
+                    Sat Off (Long Run)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      onToggleSaturdayOverride(
+                        weekCtx.saturdayStr,
+                        weekCtx.defaultSaturdayMode === 'work' ? null : 'work'
+                      )
+                    }
+                    className={`rounded-xl border px-3 py-2 text-xs font-semibold ${
+                      weekCtx.saturdayMode === 'work'
+                        ? 'border-accent bg-accent-soft text-accent'
+                        : 'border-sand bg-elevated text-main'
+                    }`}
+                  >
+                    Sat Work (45m)
+                  </button>
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
+                <div className="mb-2 flex items-center gap-2">
+                  <Clock className="h-4 w-4 text-accent" />
+                  <div className="text-sm font-medium text-main">Weekday Time-Slot</div>
+                </div>
+                <div className="grid grid-cols-2 gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onUpdateSettings({ timeSlotOption: 'A' })}
+                    className={`rounded-xl border p-2.5 text-left ${
+                      settings.timeSlotOption === 'A'
+                        ? 'border-accent bg-accent-soft/70 text-main'
+                        : 'border-sand bg-elevated text-main'
+                    }`}
+                  >
+                    <div className="text-xs font-semibold text-accent">Option A • AM</div>
+                    <div className="mt-0.5 text-[11px] text-muted">6:15 – 7:10 AM</div>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => onUpdateSettings({ timeSlotOption: 'B' })}
+                    className={`rounded-xl border p-2.5 text-left ${
+                      settings.timeSlotOption === 'B'
+                        ? 'border-accent bg-accent-soft/70 text-main'
+                        : 'border-sand bg-elevated text-main'
+                    }`}
+                  >
+                    <div className="text-xs font-semibold text-accent">Option B • Split</div>
+                    <div className="mt-0.5 text-[11px] text-muted">AM Run • PM Mat</div>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
+
+          {/* Simulate Date Picker (Test Sat Off/Work, Intervals, Deload Weeks) */}
           <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
-            <div className="mb-2 flex items-center gap-2">
-              <Clock className="h-4 w-4 text-accent" />
-              <div className="text-sm font-medium text-main">Weekday Time-Slot Preference</div>
+            <div className="mb-2 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <FlaskConical className="h-4 w-4 text-accent" />
+                <label htmlFor="simulate-date" className="text-sm font-medium text-main">
+                  Simulate Date
+                </label>
+              </div>
+              {settings.simulatedDate && (
+                <button
+                  type="button"
+                  onClick={() => onUpdateSettings({ simulatedDate: null })}
+                  className="text-xs font-semibold text-accent hover:underline"
+                >
+                  Reset to Today
+                </button>
+              )}
             </div>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ timeSlotOption: 'A' })}
-                className={`rounded-xl border p-3 text-left transition-colors ${
-                  settings.timeSlotOption === 'A'
-                    ? 'border-accent bg-accent-soft/70 text-main'
-                    : 'border-sand bg-elevated text-main hover:border-sand-strong'
-                }`}
-              >
-                <div className="text-xs font-semibold text-accent">Option A • All Morning</div>
-                <div className="mt-0.5 text-[11px] text-muted">6:15 – 7:10 AM (Mon–Fri)</div>
-              </button>
-              <button
-                type="button"
-                onClick={() => onUpdateSettings({ timeSlotOption: 'B' })}
-                className={`rounded-xl border p-3 text-left transition-colors ${
-                  settings.timeSlotOption === 'B'
-                    ? 'border-accent bg-accent-soft/70 text-main'
-                    : 'border-sand bg-elevated text-main hover:border-sand-strong'
-                }`}
-              >
-                <div className="text-xs font-semibold text-accent">Option B • Split Day</div>
-                <div className="mt-0.5 text-[11px] text-muted">AM Run 6:30 • PM Mat 6:15</div>
-              </button>
-            </div>
+            <input
+              id="simulate-date"
+              type="date"
+              value={settings.simulatedDate ?? ''}
+              onChange={(e) =>
+                onUpdateSettings({ simulatedDate: e.target.value || null })
+              }
+              className="w-full rounded-xl border border-sand bg-elevated px-3 py-2 text-sm text-main outline-none focus:border-accent"
+            />
+            <p className="mt-1.5 text-xs text-muted">
+              {settings.simulatedDate
+                ? `Previewing ${settings.simulatedDate} (Week ${weekCtx.programWeek} • ${weekCtx.phase}).`
+                : 'Preview any Saturday ordinal, Wednesday interval, or Week 5/11 Deload.'}
+            </p>
           </div>
 
           {/* Audio & Voice Cues */}
@@ -248,9 +329,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 <VolumeX className="h-4 w-4 shrink-0" />
               )}
               <div>
-                <div className="text-xs font-semibold text-main">Timer Chimes</div>
+                <div className="text-xs font-semibold text-main">Gentle Chimes</div>
                 <div className="text-[11px] text-muted">
-                  {settings.audioEnabled ? 'On (Web Audio)' : 'Muted'}
+                  {settings.audioEnabled ? 'On' : 'Muted'}
                 </div>
               </div>
             </button>
@@ -274,7 +355,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <div>
                 <div className="text-xs font-semibold text-main">Voice Cues</div>
                 <div className="text-[11px] text-muted">
-                  {settings.voiceCuesEnabled ? 'On (Speech API)' : 'Off'}
+                  {settings.voiceCuesEnabled ? 'On' : 'Off'}
                 </div>
               </div>
             </button>
@@ -282,9 +363,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
           {/* JSON Backup & Restore */}
           <div className="rounded-2xl border border-sand bg-surface/60 p-3.5">
-            <div className="mb-2 text-sm font-medium text-main">Backup &amp; Restore</div>
+            <div className="mb-1.5 text-sm font-medium text-main">Backup &amp; Restore</div>
             <p className="mb-3 text-xs text-muted">
-              Export all check-ins, weigh-ins, notes, and settings to a portable JSON file.
+              Exports both profiles, check-ins, weigh-ins, and settings as one portable JSON file.
             </p>
             <div className="flex flex-wrap gap-2">
               <button
@@ -293,7 +374,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   exportStoreJson(store);
                   setStatusMsg({ type: 'ok', text: 'JSON backup downloaded.' });
                 }}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white hover:opacity-90"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-accent px-3.5 py-2 text-xs font-semibold text-white"
               >
                 <Download className="h-3.5 w-3.5" />
                 Export JSON
@@ -301,7 +382,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
               <button
                 type="button"
                 onClick={() => fileInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-sand bg-elevated px-3.5 py-2 text-xs font-semibold text-main hover:border-sand-strong"
+                className="inline-flex items-center gap-1.5 rounded-xl border border-sand bg-elevated px-3.5 py-2 text-xs font-semibold text-main"
               >
                 <Upload className="h-3.5 w-3.5" />
                 Import JSON
@@ -330,7 +411,6 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          {/* Reset */}
           <div className="flex items-center justify-between border-t border-sand pt-4">
             {!confirmReset ? (
               <button
@@ -339,11 +419,11 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                 className="inline-flex items-center gap-1.5 text-xs font-medium text-muted hover:text-accent"
               >
                 <RotateCcw className="h-3.5 w-3.5" />
-                Reset all local data
+                Reset local data
               </button>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="text-xs font-medium text-accent">Delete all logs?</span>
+                <span className="text-xs font-medium text-accent">Clear everything?</span>
                 <button
                   type="button"
                   onClick={() => {

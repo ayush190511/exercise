@@ -6,7 +6,7 @@ import type {
   ProgramPhase,
   SaturdayMode,
 } from '../types/fitness';
-import { DAYS_ORDER } from '../data/schedule';
+import { DAYS_ORDER } from '../data/myPlan';
 
 /** Format a local Date as YYYY-MM-DD without UTC drift */
 export function toLocalDateString(date: Date): string {
@@ -36,7 +36,7 @@ export function getMondayOfWeek(date: Date): Date {
 }
 
 export function getDayOfWeekFromDate(date: Date): DayOfWeek {
-  const jsDay = date.getDay(); // 0=Sun, 1=Mon...6=Sat
+  const jsDay = date.getDay();
   const idx = jsDay === 0 ? 6 : jsDay - 1;
   return DAYS_ORDER[idx];
 }
@@ -67,7 +67,7 @@ export function computeSaturdayOrdinal(saturdayDate: Date): number {
 }
 
 export function getDefaultSaturdayMode(saturdayOrdinal: number): SaturdayMode {
-  // 1st & 3rd Saturday -> Off; 2nd, 4th, & 5th Saturday -> Work
+  // 1st & 3rd Saturday -> Sat Off; 2nd, 4th & 5th Saturday -> Sat Work
   return saturdayOrdinal === 1 || saturdayOrdinal === 3 ? 'off' : 'work';
 }
 
@@ -75,10 +75,15 @@ export function computeWeekContext(
   settings: AppSettings,
   referenceDate: Date = new Date()
 ): ComputedWeekContext {
+  const isSimulated = Boolean(settings.simulatedDate);
+  const effectiveDate = settings.simulatedDate
+    ? parseLocalDate(settings.simulatedDate)
+    : referenceDate;
+
   const today = new Date(
-    referenceDate.getFullYear(),
-    referenceDate.getMonth(),
-    referenceDate.getDate()
+    effectiveDate.getFullYear(),
+    effectiveDate.getMonth(),
+    effectiveDate.getDate()
   );
   const todayStr = toLocalDateString(today);
   const todayDay = getDayOfWeekFromDate(today);
@@ -103,12 +108,13 @@ export function computeWeekContext(
 
   const { phase, isDeloadWeek } = getPhaseForWeek(programWeek);
 
-  // Add 5 min every 2 weeks toward 40 min cap (starting from Week 1-2 = +0, Week 3-4 = +5, etc.)
+  // Add 5 min every 2 weeks toward 40 min cap
   const extraLongRunMinutes = Math.min(15, Math.floor((programWeek - 1) / 2) * 5);
 
   return {
     todayStr,
     todayDay,
+    isSimulated,
     mondayDate,
     mondayStr,
     saturdayDate,
@@ -145,14 +151,6 @@ export function getOrdinalLabel(n: number): string {
 
 export function formatShortDate(date: Date): string {
   return date.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
-}
-
-export function formatLongDate(date: Date): string {
-  return date.toLocaleDateString(undefined, {
-    weekday: 'long',
-    month: 'short',
-    day: 'numeric',
-  });
 }
 
 export function targetWeightForWeek(

@@ -1,3 +1,5 @@
+export type ProfileId = 'me' | 'mami';
+
 export type DayOfWeek =
   | 'monday'
   | 'tuesday'
@@ -17,41 +19,66 @@ export type SaturdayMode = 'off' | 'work';
 
 export type ExerciseCategory = 'run' | 'strength' | 'yoga';
 
+export type MamiSection = 'wakeup' | 'strength' | 'yoga';
+
 export type ProgramPhase = 'Base' | 'Deload' | 'Build' | 'Peak';
 
-export type PoseKey =
-  // Runs & Cardio (3)
-  | 'steady-jog'
-  | 'fast-interval-stride'
-  | 'brisk-walk'
-  // Strength (14)
-  | 'slow-tempo-pushup'
-  | 'pike-pushup'
-  | 'diamond-pushup'
-  | 'doorframe-row'
-  | 'reverse-snow-angel'
-  | 'prone-ytw'
-  | 'bulgarian-split-squat'
-  | 'single-leg-glute-bridge'
-  | 'single-leg-hamstring-walkout'
-  | 'isometric-wall-sit'
-  | 'single-leg-calf-raise'
-  | 'plank'
-  | 'hollow-body-hold'
-  | 'side-plank'
-  // Yoga / Flexibility (12)
-  | 'doorway-chest-stretch'
-  | 'pigeon-pose'
-  | 'downward-dog'
-  | 'downward-dog-heel-pedals'
-  | 'crescent-lunge-reach'
-  | 'seated-forward-fold'
-  | 'deep-resting-squat'
-  | 'puppy-pose'
-  | 'thoracic-open-book'
-  | 'cobra-pose'
-  | 'butterfly-fold'
-  | 'supine-twist';
+/** Complete 50-key 1-to-1 pose dictionary shared by My Plan & Mami's Plan */
+export type PoseId =
+  // Cardio (3)
+  | 'easy_jog'
+  | 'interval_run'
+  | 'brisk_walk'
+  // My Plan Strength (13)
+  | 'pushup_slow'
+  | 'pike_pushup'
+  | 'diamond_pushup'
+  | 'doorframe_row'
+  | 'reverse_snow_angel'
+  | 'prone_ytw'
+  | 'bulgarian_split_squat'
+  | 'single_leg_glute_bridge'
+  | 'hamstring_walkout'
+  | 'wall_sit'
+  | 'single_leg_calf_raise'
+  | 'plank_hollow'
+  | 'side_plank'
+  // My Plan Yoga (11)
+  | 'doorway_chest_stretch'
+  | 'pigeon_pose'
+  | 'downward_dog'
+  | 'crescent_lunge'
+  | 'seated_forward_fold'
+  | 'deep_squat_hold'
+  | 'puppy_pose'
+  | 'thoracic_open_book'
+  | 'cobra_pose'
+  | 'butterfly_fold'
+  | 'supine_twist'
+  // Mami's Plan Mat-Only Additions (23)
+  | 'neck_shoulder_rolls'
+  | 'cat_cow'
+  | 'surya_namaskar'
+  | 'arm_wrist_circles'
+  | 'standing_side_bend'
+  | 'hip_ankle_circles'
+  | 'gentle_standing_fold'
+  | 'overhead_arm_sweeps'
+  | 'bodyweight_squat'
+  | 'glute_bridge'
+  | 'glute_bridge_hold'
+  | 'knee_pushup'
+  | 'seated_cactus_squeeze'
+  | 'bird_dog'
+  | 'standing_calf_raise'
+  | 'seated_clasped_chest_opener'
+  | 'childs_pose'
+  | 'thread_the_needle'
+  | 'knees_to_chest'
+  | 'reclined_figure_4'
+  | 'seated_spinal_twist'
+  | 'reclined_hamstring'
+  | 'savasana_breathing';
 
 export type PropType = 'mat' | 'chair' | 'doorframe' | 'wall' | 'ground';
 
@@ -72,7 +99,8 @@ export type MuscleZone =
   | 'calves'
   | 'achilles'
   | 'spine'
-  | 'groin';
+  | 'groin'
+  | 'neck';
 
 export interface IntervalSegment {
   label: string;
@@ -85,31 +113,23 @@ export interface ExerciseItem {
   id: string;
   name: string;
   category: ExerciseCategory;
-  poseKey: PoseKey;
-  /** Human-readable prescription shown in cards */
+  poseId: PoseId;
   prescription: string;
-  /** Estimated minutes for this exercise */
   estimatedMinutes: number;
-  /** For strength exercises */
   sets?: number;
   repsLabel?: string;
   isStaticHold?: boolean;
   holdSeconds?: number;
   restSeconds?: number;
   tempo?: '3-2-1';
-  /** For yoga & unilateral movements */
   unilateral?: boolean;
   sideLabel?: string;
-  /** For run / cardio */
   runDurationMinutes?: number;
   isIntervalRun?: boolean;
   intervals?: IntervalSegment[];
-  /** Optional contextual tip */
   note?: string;
-  /** Progression hint when top reps are achieved */
   progressionTrigger?: string;
   nextVariation?: string;
-  /** Whether contract-relax cue applies (yoga) */
   contractRelax?: boolean;
 }
 
@@ -125,6 +145,35 @@ export interface DayPlan {
   isRecoveryDay?: boolean;
   cardioNote?: string;
   exercises: ExerciseItem[];
+}
+
+export interface MamiExerciseItem {
+  id: string;
+  name: string;
+  section: MamiSection;
+  poseId: PoseId;
+  prescription: string;
+  /** 'timer' = gentle countdown (with optional Left/Right switch); 'reps' = calm tap-to-advance sets */
+  mode: 'timer' | 'reps';
+  durationSec?: number;
+  sets?: number;
+  repsLabel?: string;
+  unilateral?: boolean;
+  sideLabel?: string;
+  note?: string;
+  /** Estimated minutes contribution */
+  estimatedMinutes: number;
+}
+
+export interface MamiDayPlan {
+  day: DayOfWeek;
+  shortLabel: string;
+  label: string;
+  title: string;
+  subtitle: string;
+  totalMinutes: number;
+  recoveryNote?: string;
+  exercises: MamiExerciseItem[];
 }
 
 export interface JointPoint {
@@ -151,24 +200,21 @@ export interface MannequinFrame {
 }
 
 export interface PoseDefinition {
-  key: PoseKey;
+  id: PoseId;
   name: string;
   category: ExerciseCategory;
+  /** Used to group poses in Mami's Pose Guide */
+  inMamiPlan?: boolean;
+  inMyPlan?: boolean;
   prop: PropType;
   targetZones: MuscleZone[];
   zoneLabel: string;
-  /** 0 = start/top, 0.5 = bottom/peak, 1 = end/return (or cyclic for locomotion) */
   keyframes: [MannequinFrame, MannequinFrame, MannequinFrame];
-  /** Default animation cycle duration in ms at 1x speed */
   cycleMs: number;
-  /** Whether to hold briefly at keyframe[1] (bottom/peak) in free preview */
   holdPeak?: boolean;
-  /** Optional highlight joint coordinates mapped from frame */
-  highlightPoints: (keyof MannequinFrame | 'torsoMid' | 'pelvis')[];
   cues: string[];
   progressionTrigger?: string;
   nextVariation?: string;
-  /** Optional prop rendering tweak */
   propConfig?: {
     wallX?: number;
     doorX?: number;
@@ -179,7 +225,7 @@ export interface PoseDefinition {
 
 export interface SetLogEntry {
   setNumber: number;
-  value: number; // reps or seconds held
+  value: number;
   unit: 'reps' | 'sec';
   completedAt: string;
 }
@@ -188,32 +234,39 @@ export interface DayLog {
   completedExerciseIds: string[];
   runCompleted?: boolean;
   minutesCompleted: number;
-  /** exerciseId -> logged sets */
   setLogs: Record<string, SetLogEntry[]>;
   notes?: string;
   nutrition: {
     caloriesHit: boolean;
     proteinHit: boolean;
-    hydrationMl: number; // goal 3500
+    hydrationMl: number;
     sleepHit: boolean;
   };
   updatedAt: string;
 }
 
+export interface MamiDayLog {
+  completedExerciseIds: string[];
+  expressCompleted?: boolean;
+  minutesCompleted: number;
+  updatedAt: string;
+}
+
 export interface WeighInEntry {
-  date: string; // YYYY-MM-DD local
+  date: string;
   weightKg: number;
   note?: string;
 }
 
 export interface AppSettings {
-  programStartDate: string; // YYYY-MM-DD (Monday of Week 1)
+  programStartDate: string;
   timeSlotOption: TimeSlotOption;
   theme: ThemeMode;
   audioEnabled: boolean;
   voiceCuesEnabled: boolean;
-  /** Keyed by Saturday's YYYY-MM-DD date -> override mode */
   saturdayOverrides: Record<string, SaturdayMode>;
+  /** Optional simulated local date (YYYY-MM-DD) for testing Sat Off/Work, intervals & Deload weeks */
+  simulatedDate: string | null;
   targetStartWeightKg: number;
   targetEndWeightKg: number;
   dailyWaterGoalMl: number;
@@ -221,30 +274,31 @@ export interface AppSettings {
 
 export interface FitnessStore {
   version: number;
+  activeProfile: ProfileId;
   settings: AppSettings;
-  /** Keyed by local YYYY-MM-DD */
   logs: Record<string, DayLog>;
+  mamiLogs: Record<string, MamiDayLog>;
   weighIns: WeighInEntry[];
-  /** Keyed by exercise name or poseKey */
   progressionNotes: Record<string, string>;
 }
 
 export interface ComputedWeekContext {
   todayStr: string;
   todayDay: DayOfWeek;
+  isSimulated: boolean;
   mondayDate: Date;
   mondayStr: string;
   saturdayDate: Date;
   saturdayStr: string;
-  saturdayOrdinal: number; // 1..5
+  saturdayOrdinal: number;
   saturdayMode: SaturdayMode;
   saturdayIsOverridden: boolean;
   defaultSaturdayMode: SaturdayMode;
-  programWeek: number; // 1..16 (clamped)
+  programWeek: number;
   rawProgramWeek: number;
   phase: ProgramPhase;
   isDeloadWeek: boolean;
-  extraLongRunMinutes: number; // +5 min every 2 weeks toward 40 min
+  extraLongRunMinutes: number;
   daysUntilStart: number;
   programCompleted: boolean;
 }
